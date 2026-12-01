@@ -1,0 +1,39 @@
+{
+	"required": true,
+	"package": "com.golemaddons.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractContainerScreenAccessor",
+		"AtmosphericFogMixin",
+		"AvatarRendererMixin",
+		"BossFogMixin",
+		"BossHealthOverlayAccessor",
+		"CameraMixin",
+		"ChatComponentMixin",
+		"DebuffBlendMixin",
+		"DebuffCameraMixin",
+		"DebuffFireMixin",
+		"DebuffFogMixin",
+		"DebuffOverlayMixin",
+		"DebugRendererMixin",
+		"EditBoxMixin",
+		"EntityRendererMixin",
+		"GuiGraphicsAccessor",
+		"GuiMixin",
+		"ItemInHandRendererMixin",
+		"KeyMappingAccessor",
+		"LivingEntitySwingSpeedMixin",
+		"MinecraftPerspectiveMixin",
+		"PlayerTabOverlayMixin",
+		"ScoreboardHideMixin",
+		"SkyRendererMixin",
+		"TerminalBackgroundMixin",
+		"TerminalPacketMixin",
+		"TerminalScreenMixin",
+		"TextDisplayAccessor",
+		"TextDisplayRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
