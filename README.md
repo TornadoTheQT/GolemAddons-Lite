@@ -271,6 +271,14 @@ Only chat is cleaned, and the boss helpers still see hidden messages.
 **Bonemerang HUD** (**Combat → Bonemerang HUD**): shows *Bonemerangs ready: N/M*, counting hotbar items whose name
 contains the text you set and how many aren't on cooldown. Move and resize it like the AFK HUD.
 
+## Command keybinds
+
+**GolemAddons menu → QoL → Keybinds.** Click **+ Add keybind**, press the key (hold Ctrl, Shift or Alt first for a combo; middle and side mouse buttons work too), then type the command, e.g. `/warp hub`. The `/` is optional, and `;` runs several in a row (`/warp hub; /pets`, up to 5, sent a few ticks apart).
+
+- Keybinds only fire in game, never while chat or a menu is open, and once per press.
+- G and Ctrl+G are different keybinds. A key that Minecraft also uses (with no modifier) is shown in yellow: both will happen.
+- Each row has its own On/Off, and **Keybinds** turns them all off. Client commands like `/gaafk` work too.
+
 ## Custom scoreboard
 
 **Visuals → Scoreboard** redraws the server's sidebar your way (off until you turn it on):

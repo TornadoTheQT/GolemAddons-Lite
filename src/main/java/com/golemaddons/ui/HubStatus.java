@@ -94,6 +94,23 @@ final class HubStatus {
 		return new HubCard.Status(Component.translatable("golemaddons.hub.afk.status.ready"), UiText.GRAY);
 	}
 
+	private static int keybindCount() {
+		GolemConfig.Keybinds k = config().keybinds;
+		if (!k.enabled) return 0;
+		int n = 0;
+		for (GolemConfig.Keybinds.Bind b : k.binds) {
+			if (b.enabled && !b.key.equals("key.keyboard.unknown") && !com.golemaddons.keybind.CommandBinds.commands(b.command).isEmpty()) n++;
+		}
+		return n;
+	}
+
+	static HubCard.Status keybinds() {
+		if (!config().keybinds.enabled) return off();
+		int n = keybindCount();
+		return n == 0 ? new HubCard.Status(Component.translatable("golemaddons.hub.keybinds.none"), UiText.GRAY)
+				: new HubCard.Status(Component.translatable("golemaddons.hub.keybinds.status", n), UiText.GREEN);
+	}
+
 	static HubCard.Status riftborn() {
 		GolemConfig.Riftborn r = config().riftborn;
 		int n = (r.anchors ? 1 : 0) + (r.attunementHint ? 1 : 0);
@@ -142,8 +159,9 @@ final class HubStatus {
 
 	static HubCard.Status qol() {
 		boolean clicker = config().autoClicker.enabled && !GolemAddonsClient.autoClickerKey().isUnbound();
-		int on = (clicker ? 1 : 0) + (cameraOn() ? 1 : 0) + (config().terminals.enabled ? 1 : 0) + (config().afk.enabled ? 1 : 0);
-		return on > 0 ? countOn(on, 4) : off();
+		int on = (clicker ? 1 : 0) + (cameraOn() ? 1 : 0) + (config().terminals.enabled ? 1 : 0) + (config().afk.enabled ? 1 : 0)
+				+ (keybindCount() > 0 ? 1 : 0);
+		return on > 0 ? countOn(on, 5) : off();
 	}
 
 	private static boolean cosmeticsOn() {

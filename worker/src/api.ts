@@ -10,6 +10,7 @@ import {
 } from "./auth";
 import { ApiError, fetchCape } from "./cape";
 import { normalizeUuid, parseName, SHA256_HEX } from "./validate";
+import { updates, type UpdateEnv } from "./updates";
 
 export const API_VERSION = "1";
 export const BATCH_MAX = 100;
@@ -39,7 +40,7 @@ export interface RoomNamespace {
 	get(id: unknown): { fetch(request: Request): Promise<Response> };
 }
 
-export interface Env {
+export interface Env extends UpdateEnv {
 	COSMETICS: KV;
 	/** Party finder rooms (see partyRoom.ts). Without this binding the party finder answers 404. */
 	PARTIES?: RoomNamespace;
@@ -102,6 +103,8 @@ async function route(request: Request, deps: Deps): Promise<Response> {
 	const cape = /^\/v1\/cape\/([0-9a-f]{64})\.png$/.exec(path);
 	if (cape) return method === "GET" ? getCape(request, deps, cape[1]) : error(405, "method_not_allowed");
 	if (path === "/v1/pf/ws") return method === "GET" ? partyFinder(request, deps, url) : error(405, "method_not_allowed");
+	const updateRes = await updates(request, deps.env, deps.fetch, deps.now(), path);
+	if (updateRes) return updateRes;
 	const admin = /^\/v1\/admin\/profile\/([0-9a-fA-F-]{32,36})$/.exec(path);
 	if (admin) return method === "DELETE" ? adminDelete(request, deps, admin[1]) : error(405, "method_not_allowed");
 	return error(404, "not_found");

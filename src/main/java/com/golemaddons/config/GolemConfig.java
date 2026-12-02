@@ -35,6 +35,7 @@ public final class GolemConfig {
 	public ChatCleaner chatCleaner = new ChatCleaner();
 	public Scoreboard scoreboard = new Scoreboard();
 	public PetSeller petSeller = new PetSeller();
+	public Keybinds keybinds = new Keybinds();
 
 	/** Where a movable HUD sits (fractions of the screen, so it survives resizes) and how big it is. */
 	public static final class HudPosition {
@@ -219,6 +220,56 @@ public final class GolemConfig {
 		void sanitize() {
 			if (customFilters == null) customFilters = "";
 			if (customFilters.length() > 512) customFilters = customFilters.substring(0, 512);
+		}
+	}
+
+	/** Command keybinds: keys (with optional Ctrl/Shift/Alt) that run one or more commands. */
+	public static final class Keybinds {
+		public static final int MAX_BINDS = 30;
+		public static final int MAX_COMMAND = 256;
+		public boolean enabled = true;
+		public java.util.List<Bind> binds = new java.util.ArrayList<>();
+
+		public static final class Bind {
+			public boolean enabled = true;
+			/** Input name as Minecraft saves it, e.g. "key.keyboard.g" or "key.mouse.4"; "key.keyboard.unknown" when unbound. */
+			public String key = "key.keyboard.unknown";
+			public boolean ctrl;
+			public boolean shift;
+			public boolean alt;
+			/** One command, or several separated by ";". The leading "/" is optional. */
+			public String command = "";
+
+			public Bind copy() {
+				Bind b = new Bind();
+				b.enabled = enabled;
+				b.key = key;
+				b.ctrl = ctrl;
+				b.shift = shift;
+				b.alt = alt;
+				b.command = command;
+				return b;
+			}
+
+			void sanitize() {
+				if (key == null || key.isBlank()) key = "key.keyboard.unknown";
+				if (command == null) command = "";
+				if (command.length() > MAX_COMMAND) command = command.substring(0, MAX_COMMAND);
+			}
+		}
+
+		public Keybinds copy() {
+			Keybinds k = new Keybinds();
+			k.enabled = enabled;
+			for (Bind b : binds) k.binds.add(b.copy());
+			return k;
+		}
+
+		void sanitize() {
+			if (binds == null) binds = new java.util.ArrayList<>();
+			binds.removeIf(java.util.Objects::isNull);
+			while (binds.size() > MAX_BINDS) binds.remove(binds.size() - 1);
+			binds.forEach(Bind::sanitize);
 		}
 	}
 
@@ -883,6 +934,7 @@ public final class GolemConfig {
 		c.chatCleaner = chatCleaner.copy();
 		c.scoreboard = scoreboard.copy();
 		c.petSeller = petSeller.copy();
+		c.keybinds = keybinds.copy();
 		return c;
 	}
 
@@ -904,6 +956,8 @@ public final class GolemConfig {
 		if (chatCleaner == null) chatCleaner = new ChatCleaner();
 		if (scoreboard == null) scoreboard = new Scoreboard();
 		if (petSeller == null) petSeller = new PetSeller();
+		if (keybinds == null) keybinds = new Keybinds();
+		keybinds.sanitize();
 		petSeller.sanitize();
 		chatCleaner.sanitize();
 		scoreboard.sanitize();

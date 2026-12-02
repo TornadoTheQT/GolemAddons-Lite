@@ -212,3 +212,16 @@ The tests run in Node with a fake KV, cache and `fetch` (image hosts are mocked,
 Party finder text rules are duplicated in the mod (`PartyText`), so keep `src/party.ts` `cleanText` in sync with it.
 
 Validation rules are duplicated in the mod (`src/main/java/com/golemaddons/cosmetics/`), so keep `src/validate.ts` in sync with `CosmeticName`, `CapeUrlRules`, `CapePng` and `Hashes`.
+
+## Mod updates (private repo)
+
+The GolemAddons repository is private, so the mod's updater asks this worker instead of GitHub: `/v1/updates/latest`, `/v1/updates/releases` and `/v1/updates/download/<tag>/<jar>`. The worker reads the releases of `UPDATE_REPO` (set in `wrangler.jsonc`) with a read-only token and serves only release notes and `.jar` files, never the source.
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Pick **Only select repositories → GolemAddons**, and under **Repository permissions** set **Contents: Read-only** (nothing else). Pick an expiry you'll remember to renew.
+2. Give it to the worker (it asks for the value; paste the token):
+   ```bash
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+3. Deploy (`npx wrangler deploy`), then open `https://golemaddons-cosmetics.<you>.workers.dev/v1/updates/latest`: it should show the newest release. Until the token is set it answers `updates_unconfigured`.
+
+When the token expires the in-game check shows an error; make a new one and repeat step 2.

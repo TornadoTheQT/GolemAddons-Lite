@@ -15,10 +15,13 @@
 	"durable_objects": {
 		"bindings": [{ "name": "PARTIES", "class_name": "PartyRoom" }]
 	},
+	// Mod updates: the private repo whose releases /v1/updates serves (needs the GITHUB_TOKEN secret, see README.md).
+	"vars": { "UPDATE_REPO": "TornadoTheQT/GolemAddons" },
 	"migrations": [{ "tag": "v1-party-finder", "new_sqlite_classes": ["PartyRoom"] }],
 	// Request logs are visible only to you (the account owner) in the Cloudflare dashboard.
 	"observability": { "enabled": true }
 	// Secrets are NOT stored here. Set them with:
 	//   npx wrangler secret put TOKEN_SECRET
 	//   npx wrangler secret put ADMIN_SECRET   (optional, enables the moderation endpoint)
+	//   npx wrangler secret put GITHUB_TOKEN   (read-only token for mod updates from the private repo)
 }

@@ -82,6 +82,7 @@ public final class GolemAddonsClient implements ClientModInitializer {
 		com.golemaddons.render.RiftHaze.register(config);
 		com.golemaddons.render.Debuffs.register(config);
 		PictureInPictureRendererRegistry.register(ctx -> new HeldItemPreviewRenderer(ctx.bufferSource()));
+		com.golemaddons.keybind.KeybindFeature.instance().register(config);
 		UpdateChecker.instance().register(config);
 
 		config.load();

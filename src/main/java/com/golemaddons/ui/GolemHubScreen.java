@@ -162,7 +162,9 @@ public final class GolemHubScreen extends Screen {
 				new SectionScreen.Tile("golemaddons.hub.terminals", new ItemStack(Items.LIME_STAINED_GLASS_PANE), UiText.ACCENT,
 						HubStatus::terminals, TerminalsScreen::new),
 				new SectionScreen.Tile("golemaddons.hub.afk", new ItemStack(Items.RED_BED), UiText.GOLD,
-						HubStatus::afk, AfkScreen::new)));
+						HubStatus::afk, AfkScreen::new),
+				new SectionScreen.Tile("golemaddons.hub.keybinds", new ItemStack(Items.TRIPWIRE_HOOK), UiText.ACCENT_2,
+						HubStatus::keybinds, KeybindsScreen::new)));
 	}
 
 	private Screen combat() {
