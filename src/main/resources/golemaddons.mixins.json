@@ -26,6 +26,7 @@
 		"ItemInHandRendererMixin",
 		"KeyMappingAccessor",
 		"LivingEntitySwingSpeedMixin",
+		"MenuFramerateMixin",
 		"MinecraftPerspectiveMixin",
 		"PlayerTabOverlayMixin",
 		"ScoreboardHideMixin",
