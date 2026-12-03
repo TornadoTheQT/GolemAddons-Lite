@@ -86,6 +86,7 @@ public final class GolemAddonsClient implements ClientModInitializer {
 		config.addListener(c -> com.golemaddons.theme.Themes.apply(com.golemaddons.theme.ModTheme.of(c.theme)));
 		com.golemaddons.dungeon.DungeonFeatures.register(config);
 		com.golemaddons.rift.MemeMode.register(config);
+		com.golemaddons.memes.Memes.register();
 		UpdateChecker.instance().register(config);
 
 		config.load();

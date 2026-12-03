@@ -30,6 +30,7 @@
 		"PlayerTabOverlayMixin",
 		"ScoreboardHideMixin",
 		"SkyRendererMixin",
+		"SoundBufferLibraryMixin",
 		"TerminalBackgroundMixin",
 		"TerminalPacketMixin",
 		"TerminalScreenMixin",

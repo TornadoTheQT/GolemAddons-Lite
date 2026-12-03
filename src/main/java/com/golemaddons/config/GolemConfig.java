@@ -324,10 +324,42 @@ public final class GolemConfig {
 		public boolean sounds = true;
 		/** 0..100. */
 		public int volume = 100;
+		/** Play memes from the downloaded meme pack (sound and GIF) for kills whose outcome has a category. */
+		public boolean pack = true;
+		/** Which pack category each outcome plays, by trigger ("drop.golden_eye.3", "kill.goop.empty"), or "off". */
+		public Map<String, String> tiers = defaultTiers();
+
+		public static Map<String, String> defaultTiers() {
+			Map<String, String> t = new LinkedHashMap<>();
+			t.put("kill.special_zealot.empty", "terrible");
+			t.put("drop.golden_eye.1", "bad");
+			t.put("drop.golden_eye.2", "good");
+			t.put("drop.golden_eye.3", "great");
+			t.put("drop.rift_pass", "good");
+			t.put("drop.warden_catalyst", "great");
+			t.put("drop.lustrous_orb", "great");
+			t.put("drop.divine_golden_eye", "great");
+			t.put("kill.goop.empty", "terrible");
+			t.put("drop.goop.1", "bad");
+			t.put("drop.goop.2", "good");
+			t.put("drop.gelatinous_glob", "great");
+			return t;
+		}
+
+		/** The category for the first of these triggers (most specific first) that has one; null for none or "off". */
+		public String categoryFor(java.util.List<String> triggers) {
+			for (String t : triggers) {
+				String c = tiers.get(t);
+				if (c != null) return c.equals("off") ? null : c;
+			}
+			return null;
+		}
 
 		public MemeMode copy() {
 			MemeMode m = new MemeMode();
 			m.enabled = enabled;
+			m.pack = pack;
+			m.tiers = new LinkedHashMap<>(tiers);
 			m.zealot = zealot;
 			m.goop = goop;
 			m.visuals = visuals;
@@ -338,6 +370,8 @@ public final class GolemConfig {
 
 		void sanitize() {
 			volume = Math.clamp(volume, 0, 100);
+			if (tiers == null) tiers = defaultTiers();
+			tiers.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !e.getValue().matches("[a-z0-9_]{1,48}"));
 		}
 	}
 

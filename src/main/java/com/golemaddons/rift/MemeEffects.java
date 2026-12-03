@@ -48,7 +48,11 @@ public final class MemeEffects {
 	/** Shows and plays a kill's effects (no hooks: those fire from {@link MemeMode}); also the settings page's preview. */
 	public static void play(RiftKill kill, GolemConfig.MemeMode settings) {
 		List<MemeTrigger> triggers = MemeTrigger.of(kill);
-		if (settings.sounds && settings.volume > 0) sound(triggers, settings.volume / 100f);
+		// The meme pack first: its sound and a GIF for the outcome's category; a sound set by trigger otherwise.
+		String category = settings.pack ? settings.categoryFor(triggers.stream().map(MemeTrigger::id).toList()) : null;
+		float volume = settings.sounds ? settings.volume / 100f : 0f;
+		boolean packPlayed = category != null && com.golemaddons.memes.MemePlayer.play(category, volume, settings.visuals);
+		if (!packPlayed && volume > 0) sound(triggers, volume);
 		if (settings.visuals) {
 			showing = kill;
 			shownAt = Util.getMillis();
@@ -78,8 +82,45 @@ public final class MemeEffects {
 		}
 	}
 
-	/** Drawn from the HUD layer every frame. */
+	/** Drawn from the HUD layer every frame: the splash, then a meme pack GIF under it. */
 	static void draw(GuiGraphicsExtractor g) {
+		drawSplash(g);
+		if (com.golemaddons.memes.MemePlayer.showing()) com.golemaddons.memes.MemePlayer.draw(g, gifTop(g.guiHeight()));
+	}
+
+	/** Where a GIF goes: under the splash while it shows, else a little above the middle of the screen. */
+	private static int gifTop(int h) {
+		RiftKill kill = showing;
+		if (kill == null || showingVisual != null) return Math.round(h * 0.26f) - 10;
+		return SplashLayout.of(h, big(kill), kill.drops().size()).bottom() + 6;
+	}
+
+	/** A kill worth the big splash: it dropped something better than Goop. */
+	private static boolean big(RiftKill kill) {
+		List<RiftDrop> drops = MemeTrigger.byRarity(kill);
+		return !drops.isEmpty() && drops.getFirst() != RiftDrop.GOOP;
+	}
+
+	/**
+	 * Where the splash's parts go, from its final title size (so nothing shifts while the title pops in): the band, the
+	 * title in it with room above, the drop rows under the title, and the accent line along the band's bottom edge.
+	 */
+	record SplashLayout(int top, float titleCenter, float titleScale, int rowsTop, int bottom) {
+		static final int PAD = 6;
+		static final int ROW = 10;
+
+		static SplashLayout of(int screenHeight, boolean big, int dropRows) {
+			float titleScale = big ? 2.6f : 2f;
+			int top = Math.round(screenHeight * 0.26f) - 18;
+			float titleTop = top + PAD;
+			float titleCenter = titleTop + 4.5f * titleScale;
+			int rowsTop = Math.round(titleTop + 9 * titleScale) + 5;
+			int bottom = rowsTop + Math.max(1, dropRows) * ROW + PAD - 2;
+			return new SplashLayout(top, titleCenter, titleScale, rowsTop, bottom);
+		}
+	}
+
+	private static void drawSplash(GuiGraphicsExtractor g) {
 		RiftKill kill = showing;
 		if (kill == null) return;
 		float s = (Util.getMillis() - shownAt) / 1000f;
@@ -136,20 +177,22 @@ public final class MemeEffects {
 		}
 
 		MutableComponent title = Component.literal(kill.mob().displayName.toUpperCase(java.util.Locale.ROOT)).withStyle(st -> st.withBold(true));
-		float scale = (big ? 2.6f : 2f) * Math.max(0.2f, pop);
+		SplashLayout layout = SplashLayout.of(h, big, drops.size());
+		float scale = layout.titleScale() * Math.max(0.2f, pop);
 		int tw = font.width(title);
-		// A soft band behind the text keeps it readable over a bright sky.
-		int bandW = Math.round(Math.max(tw * scale, 140) / 2f) + 18;
-		g.fillGradient(cx - bandW, cy - 14, cx + bandW, cy + 30 + Math.max(0, drops.size() - 1) * 10,
-				Palette.alpha(p.hudBg(), 0.75f * alpha), Palette.alpha(p.hudBg(), 0.15f * alpha));
-		g.fill(cx - bandW, cy - 14, cx + bandW, cy - 13, Palette.alpha(accent, alpha));
+		// A soft band behind the text keeps it readable over a bright sky; the accent line runs along its bottom edge.
+		int bandW = Math.round(Math.max(tw * layout.titleScale(), 140) / 2f) + 18;
+		g.fillGradient(cx - bandW, layout.top(), cx + bandW, layout.bottom(),
+				Palette.alpha(p.hudBg(), 0.2f * alpha), Palette.alpha(p.hudBg(), 0.75f * alpha));
+		g.fill(cx - bandW, layout.bottom() - 1, cx + bandW, layout.bottom(), Palette.alpha(accent, alpha));
+		// Scaled about its own middle, so the pop never pushes it into the band's edge.
 		g.pose().pushMatrix();
-		g.pose().translate(cx, cy - 4);
+		g.pose().translate(cx, layout.titleCenter());
 		g.pose().scale(scale, scale);
 		g.text(font, title, -tw / 2, -4, Palette.alpha(accent, alpha), true);
 		g.pose().popMatrix();
 
-		int ly = cy + 16;
+		int ly = layout.rowsTop();
 		if (drops.isEmpty()) {
 			Component none = Component.translatable("golemaddons.meme.nothing");
 			g.centeredText(font, none, cx, ly, Palette.alpha(p.muted(), alpha));
@@ -161,7 +204,7 @@ public final class MemeEffects {
 			if (rowIn <= 0f) continue;
 			Component row = Component.literal(kill.count(d) + "× ").withColor(p.text() & 0xFFFFFF)
 					.append(Component.literal(d.displayName).withColor(d.color));
-			int slide = Math.round((1f - rowIn) * 8f);
+			int slide = Math.round((1f - rowIn) * 4f);
 			g.centeredText(font, row, cx, ly + i * 10 + slide, Palette.alpha(0xFFFFFFFF, alpha * rowIn));
 		}
 	}

@@ -316,6 +316,16 @@ The **Theme** button at the bottom left of the main menu picks the colours for t
 
 Undefined triggers are skipped silently. In code, `MemeHooks.onKill(kill -> ...)` and `MemeHooks.onDrop((drop, count) -> ...)` hear every kill, and `MemeEffects.visual(trigger, visual)` replaces the splash for a trigger.
 
+### Meme pack
+
+Meme Mode can also play memes from the **meme pack**: a sound with a GIF that fits it, on screen for as long as the sound lasts. The pack lives in its own repository, [GolemAddons-Assets](https://github.com/TornadoTheQT/GolemAddons-Assets), and is downloaded in the background each time the game starts (only new or changed files; about 17 MB the first time) into `config/golemaddons/memes`.
+
+- Four categories: **terrible**, **bad**, **good**, **great**. A meme is a random sound from its category, with one of the GIFs that fit that sound.
+- **Visuals → Meme Mode → Which memes play** sets the category for each kill outcome (Zealot with no drop, 1/2/3 Golden Eyes, Rift Pass, Warden Catalyst, Lustrous Orb, Divine Golden Eye; Goop with no drop, 1/2 Goop, Gelatinous Glob), or Off. **Test** buttons play one of each category.
+- `/gameme <category>` plays one (from anywhere, e.g. a keybind), `/gameme stop`, `/gameme sync` downloads changes now, `/gameme status`. In code: `MemePlayer.play(category, volume, showGif)`.
+- Safety: the mod only downloads from that repository over HTTPS, only files the manifest names, each within its size limit and checked against its SHA-256; files no longer in the manifest are deleted. GIFs are decoded off the render thread and only the one on screen is kept in video memory.
+- Adding memes needs no mod update: add the files and pairings to the assets repository (see its README) and everyone gets them at their next start.
+
 ## Custom scoreboard
 
 **Visuals → Scoreboard** redraws the server's sidebar your way (off until you turn it on):

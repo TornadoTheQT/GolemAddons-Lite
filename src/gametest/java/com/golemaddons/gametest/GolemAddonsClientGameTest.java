@@ -473,6 +473,17 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 		}
 		context.waitTicks(4);
 		context.takeScreenshot("golemaddons-meme-splash");
+
+		// The meme pack: downloaded in the background at startup; a meme plays its sound and shows its GIF.
+		for (int i = 0; i < 90 && !context.computeOnClient(mc -> com.golemaddons.memes.MemePlayer.has("terrible")); i++) context.waitTicks(20);
+		if (!context.computeOnClient(mc -> com.golemaddons.memes.MemePlayer.has("terrible"))) {
+			throw new AssertionError("meme pack not downloaded: " + context.computeOnClient(mc -> com.golemaddons.memes.MemePack.status()));
+		}
+		context.runOnClient(mc -> com.golemaddons.memes.MemePlayer.play("terrible", 0.5f, true));
+		context.waitTicks(15);
+		if (!context.computeOnClient(mc -> com.golemaddons.memes.MemePlayer.showing())) throw new AssertionError("meme GIF not showing");
+		context.takeScreenshot("golemaddons-meme-pack-gif");
+		context.runOnClient(mc -> com.golemaddons.memes.MemePlayer.stop());
 		server.runCommand("scoreboard objectives remove dg");
 		context.runOnClient(mc -> {
 			GolemConfig next = GolemAddonsClient.config().get().copy();
