@@ -1,6 +1,6 @@
 package com.golemaddons.dungeon;
 
-// Adapted from Lazarus by lauchydev (https://github.com/lauchydev/Lazarus-releases), used with permission.
+
 
 /** The server's puzzle room announcements: "PUZZLE! Name - flavour", "PUZZLE SOLVED! Name", "PUZZLE FAIL! Name". */
 final class Puzzles {

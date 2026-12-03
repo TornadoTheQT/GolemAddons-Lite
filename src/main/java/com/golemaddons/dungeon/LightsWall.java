@@ -1,6 +1,6 @@
 package com.golemaddons.dungeon;
 
-// Adapted from Lazarus by lauchydev (https://github.com/lauchydev/Lazarus-releases), used with permission.
+
 
 import java.util.LinkedHashSet;
 import java.util.Set;

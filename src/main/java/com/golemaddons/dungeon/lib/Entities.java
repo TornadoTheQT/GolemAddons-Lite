@@ -1,6 +1,6 @@
 package com.golemaddons.dungeon.lib;
 
-// Adapted from Lazarus by lauchydev (https://github.com/lauchydev/Lazarus-releases), used with permission.
+
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;

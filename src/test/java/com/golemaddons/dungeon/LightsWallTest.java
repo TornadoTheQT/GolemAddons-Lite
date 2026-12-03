@@ -1,6 +1,6 @@
 package com.golemaddons.dungeon;
 
-// Adapted from Lazarus by lauchydev (https://github.com/lauchydev/Lazarus-releases), used with permission.
+
 
 import com.golemaddons.dungeon.LightsWall.Cell;
 import org.junit.jupiter.api.Test;
