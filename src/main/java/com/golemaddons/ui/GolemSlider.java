@@ -151,7 +151,7 @@ final class GolemSlider extends AbstractWidget {
 		if (zero > tx0 && zero < tx1) {
 			graphics.fill(zero, ty - 1, zero + 1, ty + TRACK_H + 1, UiText.withAlpha(0x90FFFFFF, alpha / 255f));
 		}
-		int handleColor = UiText.withAlpha(UiText.lerpColor(0xFFD8D4E8, UiText.WHITE, hover), alpha / 255f);
+		int handleColor = UiText.withAlpha(UiText.lerpColor(UiText.LABEL, UiText.WHITE, hover), alpha / 255f);
 		int hy = ty + TRACK_H / 2 - HANDLE_H / 2;
 		graphics.fill(hx - HANDLE_W / 2, hy, hx - HANDLE_W / 2 + HANDLE_W, hy + HANDLE_H, handleColor);
 		if (hover > 0.05f) {

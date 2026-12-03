@@ -52,8 +52,8 @@ public final class ScoreboardRenderer {
 		int w = size[0];
 		int h = size[1];
 		float t = seconds * c.animationSpeed / 100f;
-		ScoreboardTheme theme = ScoreboardTheme.of(c.theme);
-		GolemConfig.Scoreboard.ThemeColors colors = c.colors();
+		ScoreboardTheme theme = Boolean.TRUE.equals(c.followModTheme) ? ScoreboardTheme.forMod(com.golemaddons.theme.Themes.theme()) : ScoreboardTheme.of(c.theme);
+		GolemConfig.Scoreboard.ThemeColors colors = Boolean.TRUE.equals(c.followModTheme) ? ScoreboardTheme.colorsForMod(com.golemaddons.theme.Themes.theme()) : c.colors();
 		RoundedShape shape = RoundedShape.of(w, h, c.cornerRadius, theme == ScoreboardTheme.SOLID ? 1 << 12 : 4);
 
 		g.pose().pushMatrix();

@@ -34,10 +34,11 @@ public final class AfkHud {
 		g.pose().scale(scale, scale);
 		int w = size[0];
 		int h = size[1];
-		g.fill(1, 0, w - 1, h, 0xC0100E1A);
-		g.fill(0, 1, w, h - 1, 0xC0100E1A);
-		g.fill(0, 1, 2, h - 1, 0xFF9D7BFF);
-		g.fill(2, 0, w / 2, 1, 0xCC5CE1C6);
+		var pal = com.golemaddons.theme.Themes.current();
+		g.fill(1, 0, w - 1, h, pal.hudBg());
+		g.fill(0, 1, w, h - 1, pal.hudBg());
+		g.fill(0, 1, 2, h - 1, pal.accent());
+		g.fill(2, 0, w / 2, 1, com.golemaddons.theme.Palette.alpha(pal.accent2(), 0.8f));
 		int ly = PAD;
 		for (Line l : lines(m)) {
 			g.text(font, l.left(), PAD + 2, ly, l.color(), true);
@@ -52,17 +53,18 @@ public final class AfkHud {
 
 	private static List<Line> lines(Model m) {
 		List<Line> out = new ArrayList<>();
-		out.add(new Line("AFK Dragons", 0xFFE0B04A, m.elapsed(), 0xFFA0A0A0));
+		var pal = com.golemaddons.theme.Themes.current();
+		out.add(new Line("AFK Dragons", pal.gold(), m.elapsed(), pal.muted()));
 		out.add(new Line(m.status().getString(), m.statusColor(), "", 0));
 		if (m.counts().isEmpty()) {
-			out.add(new Line("No dragons yet", 0xFF6A6A72, "", 0));
+			out.add(new Line("No dragons yet", pal.faint(), "", 0));
 		} else {
 			for (Map.Entry<String, Integer> e : m.counts().entrySet()) {
-				out.add(new Line(e.getKey(), colorOf(e.getKey()), "x" + e.getValue(), 0xFFFFFFFF));
+				out.add(new Line(e.getKey(), colorOf(e.getKey()), "x" + e.getValue(), pal.text()));
 			}
 		}
-		out.add(new Line("Total", 0xFFFFFFFF, Integer.toString(m.total()), 0xFF5CE1C6));
-		if (m.credits() > 0 && m.credits() != m.total()) out.add(new Line("Loot credits", 0xFFA0A0A0, Integer.toString(m.credits()), 0xFFE0B04A));
+		out.add(new Line("Total", pal.text(), Integer.toString(m.total()), pal.accent2()));
+		if (m.credits() > 0 && m.credits() != m.total()) out.add(new Line("Loot credits", pal.muted(), Integer.toString(m.credits()), pal.gold()));
 		return out;
 	}
 

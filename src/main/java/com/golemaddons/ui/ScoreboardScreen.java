@@ -244,7 +244,10 @@ final class ScoreboardScreen extends EditorScreen {
 		addRenderableWidget(GolemCycle.builder((String v) -> Component.translatable("golemaddons.scoreboard.border." + v.toLowerCase(Locale.ROOT)), s.borderStyle)
 				.withValues(List.of("THEME", "SOLID", "NONE"))
 				.withTooltip(v -> Tooltip.create(Component.translatable("golemaddons.scoreboard.border.tooltip")))
-				.create(ix, rowY, inner, ROW, Component.translatable("golemaddons.scoreboard.border"), (b, v) -> s.borderStyle = v));
+				.create(ix, rowY, half, ROW, Component.translatable("golemaddons.scoreboard.border"), (b, v) -> s.borderStyle = v));
+		addRenderableWidget(GolemCycle.onOffBuilder(Boolean.TRUE.equals(s.followModTheme))
+				.withTooltip(v -> Tooltip.create(Component.translatable("golemaddons.scoreboard.follow_theme.tooltip")))
+				.create(rx, rowY, half, ROW, Component.translatable("golemaddons.scoreboard.follow_theme"), (b, v) -> s.followModTheme = v));
 	}
 
 	private int color(int i) {

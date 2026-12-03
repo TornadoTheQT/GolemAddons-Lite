@@ -89,7 +89,7 @@ final class ElementList extends AbstractWidget {
 		g.disableScissor();
 		if (dragging >= 0 && moved) {
 			int ry = (int) Math.round(dragY - (pressY - (y + dragging * ROW - scroll)));
-			g.fill(x - 2, ry - 1, x + w + 2, ry + ROW + 1, 0xC0241E3A);
+			g.fill(x - 2, ry - 1, x + w + 2, ry + ROW + 1, UiText.SURFACE_HOVER);
 			drawRow(g, font, elements.get(dragging), x, ry, w, true, true, mouseX);
 		}
 		if (maxScroll() > 0) {
@@ -102,14 +102,14 @@ final class ElementList extends AbstractWidget {
 
 	private void drawRow(GuiGraphicsExtractor g, Font font, GolemConfig.Scoreboard.Element e, int x, int y, int w, boolean selected, boolean hover,
 			int mouseX) {
-		if (selected) g.fill(x, y, x + w, y + ROW, 0x309D7BFF);
+		if (selected) g.fill(x, y, x + w, y + ROW, UiText.withAlpha(UiText.ACCENT, 0.19f));
 		else if (hover) g.fill(x, y, x + w, y + ROW, 0x18FFFFFF);
 		// Grip
 		for (int i = 0; i < 3; i++) g.fill(x + 4, y + 5 + i * 2, x + 10, y + 6 + i * 2, hover || selected ? 0xC0FFFFFF : 0x60FFFFFF);
 		// Checkbox
 		int bx = x + 14;
 		int by = y + 3;
-		g.fill(bx, by, bx + 10, by + 10, 0xFF1A1726);
+		g.fill(bx, by, bx + 10, by + 10, UiText.SURFACE | 0xFF000000);
 		g.outline(bx, by, 10, 10, e.enabled ? UiText.ACCENT_2 : 0x80FFFFFF);
 		if (e.enabled) g.fill(bx + 2, by + 2, bx + 8, by + 8, UiText.ACCENT_2);
 		Component label = label(e);

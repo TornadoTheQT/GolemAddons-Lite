@@ -19,12 +19,19 @@ import net.minecraft.world.phys.AABB;
  * cached boolean, so when it is off this costs one field read.
  */
 public final class DragonHitboxRenderer {
-	/** Parts of a dragon nobody is aiming at. */
-	private static final GizmoStyle NORMAL = GizmoStyle.stroke(0xFF5CE1C6, 2f);
-	/** The other parts of the dragon under the crosshair. */
-	private static final GizmoStyle TARGET_DRAGON = GizmoStyle.stroke(0xFFE0B04A, 2.5f);
-	/** The exact part under the crosshair. */
-	private static final GizmoStyle TARGET_PART = GizmoStyle.stroke(0xFFFF5555, 4f);
+	/** Parts of a dragon nobody is aiming at, the other parts of the dragon under the crosshair, and the exact part
+	 * under it. Rebuilt when the theme changes. */
+	private static GizmoStyle NORMAL;
+	private static GizmoStyle TARGET_DRAGON;
+	private static GizmoStyle TARGET_PART;
+
+	static {
+		com.golemaddons.theme.Themes.listen(p -> {
+			NORMAL = GizmoStyle.stroke(p.highlight(), 2f);
+			TARGET_DRAGON = GizmoStyle.stroke(p.gold(), 2.5f);
+			TARGET_PART = GizmoStyle.stroke(p.bad(), 4f);
+		});
+	}
 
 	private static volatile boolean enabled;
 

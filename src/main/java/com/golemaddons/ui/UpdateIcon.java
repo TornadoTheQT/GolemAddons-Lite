@@ -95,7 +95,7 @@ final class UpdateIcon extends AbstractButton {
 		graphics.pose().translate(getX(), getY());
 		graphics.pose().scale(scale, scale);
 		int is = Math.round(s);
-		graphics.fill(0, 0, is, is, UiText.withAlpha(0xC0141220, 0.6f + 0.4f * hover));
+		graphics.fill(0, 0, is, is, UiText.withAlpha(UiText.SURFACE, 0.6f + 0.4f * hover));
 		graphics.outline(0, 0, is, is, UiText.withAlpha(ready ? UiText.GREEN : UiText.lerpColor(0x40FFFFFF, UiText.ACCENT_2, hover), 0.9f));
 		graphics.pose().translate(s / 2f, s / 2f);
 		graphics.pose().rotate(angle);

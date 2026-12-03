@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The GolemAddons main menu: an animated title, drifting particles and one card per category (Selling, QoL,
- * Visuals) plus the Party Finder. Category cards open a {@link CategoryHubScreen} with that category's features.
+ * The GolemAddons main menu: an animated title, drifting particles and one card per section (Selling, QoL,
+ * Combat, Visuals, Dungeons) plus the Party Finder, and the theme picker. Section cards open a {@link SectionScreen}.
  *
  * <p>Laid out on a fixed {@link HubCanvas} (640x360 design units) scaled to the window, so it fills the screen
  * the same way whatever the GUI scale. Add a feature by adding a tile to its category in {@link #init()}.
@@ -23,12 +23,16 @@ public final class GolemHubScreen extends Screen {
 	private static final String TITLE = "GolemAddons";
 	private static final float TITLE_SCALE = 3.5f;
 	private static final float TITLE_Y = 30f;
-	private static final float CARD_Y = 116f;
-	private static final float CARD_W = 114f;
-	private static final float CARD_H = 172f;
-	private static final float CARD_GAP = 8f;
+	private static final float CARD_Y = 102f;
+	private static final float CARD_W = 192f;
+	private static final float CARD_H = 88f;
+	private static final float CARD_GAP = 10f;
+	private static final int COLUMNS = 3;
 	/** Number of top-level cards. */
-	public static final int CARDS = 5;
+	public static final int CARDS = 6;
+
+	private record Card(String key, ItemStack icon, int accent, java.util.function.Supplier<HubCard.Status> status, Runnable open) {
+	}
 
 	private final Screen parent;
 	/** Kept across re-inits (resize, returning from a sub-screen) so the entrance plays once. */
@@ -54,31 +58,33 @@ public final class GolemHubScreen extends Screen {
 	@Override
 	protected void init() {
 		canvas = HubCanvas.of(minecraft, width, height);
-		float x = (HubCanvas.WIDTH - (CARDS * CARD_W + (CARDS - 1) * CARD_GAP)) / 2f;
-
-		addRenderableWidget(new HubCard(canvas, x, CARD_Y, CARD_W, CARD_H,
-				Component.translatable("golemaddons.hub.selling"), Component.translatable("golemaddons.hub.selling.desc"),
-				new ItemStack(Items.EMERALD), UiText.GOLD, 0, openedAt, HubStatus::selling, () -> minecraft.setScreen(selling())));
-		x += CARD_W + CARD_GAP;
-		addRenderableWidget(new HubCard(canvas, x, CARD_Y, CARD_W, CARD_H,
-				Component.translatable("golemaddons.hub.qol"), Component.translatable("golemaddons.hub.qol.desc"),
-				new ItemStack(Items.CLOCK), UiText.ACCENT_2, 1, openedAt, HubStatus::qol, () -> minecraft.setScreen(qol())));
-		x += CARD_W + CARD_GAP;
-		addRenderableWidget(new HubCard(canvas, x, CARD_Y, CARD_W, CARD_H,
-				Component.translatable("golemaddons.hub.combat"), Component.translatable("golemaddons.hub.combat.desc"),
-				new ItemStack(Items.ENDER_EYE), UiText.RED, 2, openedAt, HubStatus::combat, () -> minecraft.setScreen(combat())));
-		x += CARD_W + CARD_GAP;
-		addRenderableWidget(new HubCard(canvas, x, CARD_Y, CARD_W, CARD_H,
-				Component.translatable("golemaddons.hub.visuals"), Component.translatable("golemaddons.hub.visuals.desc"),
-				new ItemStack(Items.ELYTRA), UiText.ACCENT, 3, openedAt, HubStatus::visuals, () -> minecraft.setScreen(visuals())));
-		x += CARD_W + CARD_GAP;
-		addRenderableWidget(new HubCard(canvas, x, CARD_Y, CARD_W, CARD_H,
-				Component.translatable("golemaddons.hub.partyfinder"), Component.translatable("golemaddons.hub.partyfinder.desc"),
-				new ItemStack(Items.DRAGON_EGG), UiText.ACCENT, 4, openedAt, HubStatus::partyFinder,
-				() -> minecraft.setScreen(new PartyFinderScreen(this))));
+		// Six sections in a 3 x 2 grid of wide cards: room for each card's icon, title, status and description.
+		Card[] cards = {
+				new Card("selling", new ItemStack(Items.EMERALD), UiText.GOLD, HubStatus::selling, () -> minecraft.setScreen(selling())),
+				new Card("qol", new ItemStack(Items.CLOCK), UiText.ACCENT_2, HubStatus::qol, () -> minecraft.setScreen(qol())),
+				new Card("combat", new ItemStack(Items.ENDER_EYE), UiText.RED, HubStatus::combat, () -> minecraft.setScreen(combat())),
+				new Card("visuals", new ItemStack(Items.ELYTRA), UiText.ACCENT, HubStatus::visuals, () -> minecraft.setScreen(visuals())),
+				new Card("dungeons", new ItemStack(Items.WITHER_SKELETON_SKULL), UiText.GOLD, HubStatus::dungeons,
+						() -> minecraft.setScreen(dungeons())),
+				new Card("partyfinder", new ItemStack(Items.DRAGON_EGG), UiText.ACCENT, HubStatus::partyFinder,
+						() -> minecraft.setScreen(new PartyFinderScreen(this)))};
+		float left = (HubCanvas.WIDTH - (COLUMNS * CARD_W + (COLUMNS - 1) * CARD_GAP)) / 2f;
+		for (int i = 0; i < cards.length; i++) {
+			Card c = cards[i];
+			float x = left + (i % COLUMNS) * (CARD_W + CARD_GAP);
+			float y = CARD_Y + (i / COLUMNS) * (CARD_H + CARD_GAP);
+			addRenderableWidget(new HubCard(canvas, x, y, CARD_W, CARD_H, Component.translatable("golemaddons.hub." + c.key),
+					Component.translatable("golemaddons.hub." + c.key + ".desc"), c.icon, c.accent, i, openedAt, c.status, c.open));
+		}
 
 		addRenderableWidget(HubCard.button(canvas, (HubCanvas.WIDTH - 140) / 2f, 306f, 140f, 24f,
-				Component.translatable("gui.done"), UiText.ACCENT, 5, openedAt, this::onClose));
+				Component.translatable("gui.done"), UiText.ACCENT, CARDS, openedAt, this::onClose));
+
+		// Footer left: the theme picker. Switching recolours everything at once, this menu included.
+		ThemePill theme = new ThemePill(canvas, 12, FOOTER_Y - 3, ThemePill.width(font), 13,
+				com.golemaddons.theme.ModTheme.of(GolemAddonsClient.config().get().theme), this::pickTheme);
+		theme.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("golemaddons.hub.theme.tooltip")));
+		addRenderableWidget(theme);
 
 		// Footer, right to left: "K opens this menu", the version, the refresh button, then what the updater is doing.
 		Component hint = Component.translatable("golemaddons.hub.hint", GolemAddonsClient.openMenuKeyName());
@@ -93,6 +99,13 @@ public final class GolemHubScreen extends Screen {
 				() -> minecraft.setScreen(new UpdatesScreen(this)));
 		pill.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("golemaddons.hub.version.tooltip")));
 		addRenderableWidget(pill);
+	}
+
+	private void pickTheme(com.golemaddons.theme.ModTheme next) {
+		com.golemaddons.config.GolemConfig c = GolemAddonsClient.config().get().copy();
+		c.theme = next.name();
+		GolemAddonsClient.config().save(c);
+		rebuildWidgets();
 	}
 
 	private Component versionText() {
@@ -177,6 +190,18 @@ public final class GolemHubScreen extends Screen {
 						HubStatus::chatCleaner, ChatCleanerScreen::new)));
 	}
 
+	private Screen dungeons() {
+		return new SectionScreen(this, "dungeons", Component.translatable("golemaddons.hub.dungeons"), UiText.GOLD, List.of(
+				new SectionScreen.Tile("golemaddons.hub.dungeons.map", new ItemStack(Items.FILLED_MAP), UiText.ACCENT_2,
+						HubStatus::dungeonMap, DungeonsScreen::map),
+				new SectionScreen.Tile("golemaddons.hub.dungeons.puzzles", new ItemStack(Items.LEVER), UiText.ACCENT,
+						HubStatus::dungeonPuzzles, DungeonsScreen::puzzles),
+				new SectionScreen.Tile("golemaddons.hub.dungeons.alerts", new ItemStack(Items.BELL), UiText.RED,
+						HubStatus::dungeonAlerts, DungeonsScreen::alerts),
+				new SectionScreen.Tile("golemaddons.hub.dungeons.chests", new ItemStack(Items.CHEST), UiText.GOLD,
+						HubStatus::dungeonChests, DungeonsScreen::chests)));
+	}
+
 	private Screen visuals() {
 		return new SectionScreen(this, "visuals", Component.translatable("golemaddons.hub.visuals"), UiText.ACCENT, List.of(
 				new SectionScreen.Tile("golemaddons.hub.scoreboard", new ItemStack(Items.PAINTING), UiText.ACCENT_2,
@@ -186,7 +211,9 @@ public final class GolemHubScreen extends Screen {
 				new SectionScreen.Tile("golemaddons.hub.animations", new ItemStack(Items.DIAMOND_SWORD), UiText.ACCENT,
 						HubStatus::animations, AnimationsScreen::new),
 				new SectionScreen.Tile("golemaddons.hub.world", new ItemStack(Items.END_CRYSTAL), UiText.GOLD,
-						HubStatus::world, WorldScreen::new)));
+						HubStatus::world, WorldScreen::new),
+				new SectionScreen.Tile("golemaddons.hub.meme", new ItemStack(Items.GOAT_HORN), UiText.ACCENT,
+						HubStatus::memeMode, MemeModeScreen::new)));
 	}
 
 	@Override
@@ -225,7 +252,7 @@ public final class GolemHubScreen extends Screen {
 				float bob = (float) Math.sin(t * 2.2f + i * 0.5f) * 1.6f;
 				float drop = (1f - intro) * -12f;
 				float shine = Math.max(0f, 1f - Math.abs(i - sweep) / 2.5f);
-				int base = UiText.lerpColor(0xFFEDE9FF, UiText.ACCENT, i / (float) TITLE.length() * 0.6f);
+				int base = UiText.lerpColor(UiText.WHITE, UiText.ACCENT, i / (float) TITLE.length() * 0.6f);
 				int color = UiText.withAlpha(UiText.lerpColor(base, UiText.ACCENT_2, shine), intro);
 				graphics.pose().pushMatrix();
 				graphics.pose().translate(x, TITLE_Y + bob + drop);

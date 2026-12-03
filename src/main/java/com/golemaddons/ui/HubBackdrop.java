@@ -20,9 +20,9 @@ final class HubBackdrop {
 
 	/** {@code t} is seconds since the screen opened (for the fade-in). */
 	void extract(GuiGraphicsExtractor graphics, int width, int height, float scale, float t) {
-		graphics.fill(0, 0, width, height, 0xA008070E);
-		graphics.fillGradient(0, 0, width, height / 2, 0x38281A4A, 0x00000000);
-		graphics.fillGradient(0, height / 2, width, height, 0x00000000, 0x3010302C);
+		graphics.fill(0, 0, width, height, UiText.BACKDROP);
+		graphics.fillGradient(0, 0, width, height / 2, UiText.TINT_TOP, 0x00000000);
+		graphics.fillGradient(0, height / 2, width, height, 0x00000000, UiText.TINT_BOTTOM);
 
 		float fadeIn = Math.min(1f, t / 0.8f);
 		for (int i = 0; i < PARTICLES; i++) {

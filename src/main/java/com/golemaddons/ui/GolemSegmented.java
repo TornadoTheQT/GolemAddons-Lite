@@ -101,11 +101,11 @@ final class GolemSegmented extends AbstractWidget {
 		int h = getHeight();
 
 		if (labelWidth > 0 && !hiddenLabel) {
-			graphics.text(font, getMessage(), x + 7, y + (h - 8) / 2, UiText.withAlpha(0xFFD6D2E2, a), false);
+			graphics.text(font, getMessage(), x + 7, y + (h - 8) / 2, UiText.withAlpha(UiText.LABEL, a), false);
 		}
 		int sx = segX0();
 		int sw = getRight() - sx;
-		graphics.fill(sx, y, sx + sw, y + h, UiText.withAlpha(0xD0141220, a));
+		graphics.fill(sx, y, sx + sw, y + h, UiText.withAlpha(UiText.SURFACE, a));
 		graphics.outline(sx, y, sw, h, UiText.withAlpha(UiText.lerpColor(0x30FFFFFF, accent, hover * 0.8f), a));
 		float segW = segW();
 		int hx0 = Math.round(sx + slide * segW) + 1;

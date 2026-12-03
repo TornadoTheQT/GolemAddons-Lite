@@ -188,8 +188,52 @@ final class HubStatus {
 	static HubCard.Status visuals() {
 		GolemConfig c = config();
 		int on = (cosmeticsOn() ? 1 : 0) + (animationsOn() ? 1 : 0) + (c.scoreboard.enabled ? 1 : 0)
-				+ (c.render.dragonHitboxes || c.render.clearRiftHaze || c.render.disableDebuffs ? 1 : 0);
-		return on > 0 ? countOn(on, 4) : off();
+				+ (c.render.dragonHitboxes || c.render.clearRiftHaze || c.render.disableDebuffs ? 1 : 0) + (c.memeMode.enabled ? 1 : 0);
+		return on > 0 ? countOn(on, 5) : off();
+	}
+
+	/** How many of a Dungeons page's features are on. */
+	private static HubCard.Status dungeonPage(String key) {
+		if (!config().dungeons.enabled) return off();
+		for (com.golemaddons.dungeon.DungeonFeatures.Page p : com.golemaddons.dungeon.DungeonFeatures.pages()) {
+			if (!p.key().equals(key)) continue;
+			int on = 0;
+			for (com.golemaddons.dungeon.lib.Feature f : p.features()) if (f.enabled()) on++;
+			return on > 0 ? countOn(on, p.features().size()) : off();
+		}
+		return off();
+	}
+
+	static HubCard.Status dungeonMap() {
+		return dungeonPage("map");
+	}
+
+	static HubCard.Status dungeonPuzzles() {
+		return dungeonPage("puzzles");
+	}
+
+	static HubCard.Status dungeonAlerts() {
+		return dungeonPage("alerts");
+	}
+
+	static HubCard.Status dungeonChests() {
+		return dungeonPage("chests");
+	}
+
+	static HubCard.Status dungeons() {
+		if (!config().dungeons.enabled) return off();
+		int on = 0;
+		var all = com.golemaddons.dungeon.DungeonFeatures.all();
+		for (com.golemaddons.dungeon.lib.Feature f : all) if (f.enabled()) on++;
+		return on > 0 ? countOn(on, all.size()) : off();
+	}
+
+	static HubCard.Status memeMode() {
+		GolemConfig.MemeMode m = config().memeMode;
+		if (!m.enabled) return off();
+		int n = (m.zealot ? 1 : 0) + (m.goop ? 1 : 0);
+		return n == 0 ? new HubCard.Status(Component.translatable("golemaddons.hub.meme.none"), UiText.GRAY)
+				: new HubCard.Status(Component.translatable("golemaddons.hub.meme.status", n), UiText.GREEN);
 	}
 
 	static HubCard.Status partyFinder() {

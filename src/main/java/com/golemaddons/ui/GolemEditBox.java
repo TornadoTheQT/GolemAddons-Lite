@@ -25,7 +25,7 @@ final class GolemEditBox extends EditBox {
 		int w = getWidth();
 		int h = getHeight();
 		float a = isActive() ? 1f : 0.5f;
-		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(0xE00A0912, a));
+		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.FIELD, a));
 		graphics.outline(x, y, w, h, UiText.withAlpha(UiText.lerpColor(0x40FFFFFF, UiText.ACCENT, focus), a));
 		if (focus > 0.02f) {
 			int bar = Math.round(w * focus);

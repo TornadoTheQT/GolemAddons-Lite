@@ -194,7 +194,7 @@ abstract class EditorScreen extends Screen {
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		if (host == null) {
 			super.extractBackground(graphics, mouseX, mouseY, delta);
-			graphics.fillGradient(0, 0, width, HEADER_HEIGHT, 0xD0120E22, 0xB0000000);
+			graphics.fillGradient(0, 0, width, HEADER_HEIGHT, UiText.HEADER, 0xB0000000);
 			graphics.fill(0, HEADER_HEIGHT - 1, width, HEADER_HEIGHT, UiText.withAlpha(UiText.ACCENT, 0.8f));
 			graphics.fill(0, HEADER_HEIGHT - 1, width / 3, HEADER_HEIGHT, UiText.withAlpha(UiText.ACCENT_2, 0.6f));
 			graphics.text(font, Component.literal("GolemAddons").withColor(UiText.ACCENT & 0xFFFFFF), 8, 8, UiText.WHITE);
@@ -208,7 +208,7 @@ abstract class EditorScreen extends Screen {
 	protected void drawPanel(GuiGraphicsExtractor graphics, Panel panel, float appear) {
 		int x = panel.x();
 		int y = panel.y() + Math.round((1f - appear) * 6f);
-		graphics.fillGradient(x, y, x + panel.w(), y + panel.h(), UiText.withAlpha(0xB0161226, appear), UiText.withAlpha(0xA0080710, appear));
+		graphics.fillGradient(x, y, x + panel.w(), y + panel.h(), UiText.withAlpha(UiText.PANEL_TOP, appear), UiText.withAlpha(UiText.PANEL_BOTTOM, appear));
 		graphics.outline(x, y, panel.w(), panel.h(), UiText.withAlpha(0x38FFFFFF, appear));
 		graphics.fill(x, y, x + 2, y + panel.h(), UiText.withAlpha(UiText.ACCENT, 0.8f * appear));
 		graphics.fill(x + 2, y, x + Math.round(panel.w() * 0.35f * appear), y + 1, UiText.withAlpha(UiText.ACCENT, 0.5f * appear));
@@ -225,7 +225,7 @@ abstract class EditorScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 		if (host != null && !footer.isEmpty()) {
 			int top = host.paneHeight() - FOOTER_HEIGHT + host.scrollPx();
-			graphics.fillGradient(0, top, width, top + FOOTER_HEIGHT, 0xC0080710, 0xE0080710);
+			graphics.fillGradient(0, top, width, top + FOOTER_HEIGHT, UiText.PANEL_BOTTOM | 0xC0000000, UiText.PANEL_BOTTOM | 0xE0000000);
 			graphics.fill(0, top, width, top + 1, 0x30FFFFFF);
 			for (AbstractWidget w : footer) w.extractRenderState(graphics, mouseX, mouseY, delta);
 		}

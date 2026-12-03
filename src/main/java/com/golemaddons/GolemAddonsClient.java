@@ -83,6 +83,9 @@ public final class GolemAddonsClient implements ClientModInitializer {
 		com.golemaddons.render.Debuffs.register(config);
 		PictureInPictureRendererRegistry.register(ctx -> new HeldItemPreviewRenderer(ctx.bufferSource()));
 		com.golemaddons.keybind.KeybindFeature.instance().register(config);
+		config.addListener(c -> com.golemaddons.theme.Themes.apply(com.golemaddons.theme.ModTheme.of(c.theme)));
+		com.golemaddons.dungeon.DungeonFeatures.register(config);
+		com.golemaddons.rift.MemeMode.register(config);
 		UpdateChecker.instance().register(config);
 
 		config.load();

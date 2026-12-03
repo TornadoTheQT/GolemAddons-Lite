@@ -46,7 +46,7 @@ public final class RiftHaze {
 	}
 
 	/** In the Rift: a boss bar or the sidebar mentions it, or the dimension is called "rift" (checked twice a second). */
-	private static boolean inRift() {
+	public static boolean inRift() {
 		long now = System.currentTimeMillis();
 		if (now - checkedAt < 500) return inRift;
 		checkedAt = now;
@@ -61,7 +61,8 @@ public final class RiftHaze {
 			for (LerpingBossEvent e : ((com.golemaddons.mixin.BossHealthOverlayAccessor) mc.gui.getBossOverlay()).golemaddons$events().values()) {
 				if (e.getName().getString().toLowerCase(Locale.ROOT).contains("rift")) return true;
 			}
-			for (String line : com.golemaddons.boss.Sidebar.lines(mc)) {
+			// The dungeon reader already reads the sidebar once a second (hide-safe); no second scoreboard walk.
+			for (String line : com.golemaddons.dungeon.lib.Area.sidebar()) {
 				if (line.toLowerCase(Locale.ROOT).contains("the rift")) return true;
 			}
 		} catch (RuntimeException e) {

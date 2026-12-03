@@ -50,14 +50,14 @@ final class GolemToggle extends AbstractButton {
 		int w = getWidth();
 		int h = getHeight();
 
-		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.lerpColor(0xD0141220, 0xF0201A32, hover), a));
+		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.lerpColor(UiText.SURFACE, UiText.SURFACE_HOVER, hover), a));
 		graphics.outline(x, y, w, h, UiText.withAlpha(UiText.lerpColor(0x30FFFFFF, accent, hover * 0.8f), a));
 		graphics.text(Minecraft.getInstance().font, getMessage(), x + 7, y + (h - 8) / 2,
-				UiText.withAlpha(UiText.lerpColor(0xFFD6D2E2, UiText.WHITE, hover), a), false);
+				UiText.withAlpha(UiText.lerpColor(UiText.LABEL, UiText.WHITE, hover), a), false);
 
 		int tx = x + w - TRACK_W - 6;
 		int ty = y + (h - TRACK_H) / 2;
-		graphics.fill(tx, ty, tx + TRACK_W, ty + TRACK_H, UiText.withAlpha(UiText.lerpColor(0xFF3A3648, accent, knob), a));
+		graphics.fill(tx, ty, tx + TRACK_W, ty + TRACK_H, UiText.withAlpha(UiText.lerpColor(UiText.TRACK, accent, knob), a));
 		int kx = tx + 1 + Math.round(knob * (TRACK_W - TRACK_H));
 		graphics.fill(kx, ty + 1, kx + TRACK_H - 2, ty + TRACK_H - 1, UiText.withAlpha(UiText.WHITE, a));
 	}

@@ -34,7 +34,7 @@ final class VersionPill extends AbstractButton {
 		g.pose().pushMatrix();
 		g.pose().translate(getX(), getY());
 		g.pose().scale(scale, scale);
-		g.fill(0, 0, unitW, unitH, UiText.lerpColor(0x90141220, 0xC0241E3A, hover));
+		g.fill(0, 0, unitW, unitH, UiText.lerpColor(UiText.SURFACE & 0x90FFFFFF, UiText.SURFACE_HOVER & 0xC0FFFFFF, hover));
 		g.outline(0, 0, unitW, unitH, UiText.withAlpha(UiText.lerpColor(UiText.ACCENT, UiText.ACCENT_2, hover), 0.6f + 0.4f * hover));
 		g.text(net.minecraft.client.Minecraft.getInstance().font, getMessage(), 4, 3, UiText.lerpColor(UiText.GRAY, UiText.WHITE, hover));
 		g.pose().popMatrix();

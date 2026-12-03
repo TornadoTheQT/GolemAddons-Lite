@@ -1,23 +1,71 @@
 package com.golemaddons.ui;
 
 import com.golemaddons.autosell.RuleValidator;
+import com.golemaddons.theme.Palette;
+import com.golemaddons.theme.Themes;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
-/** Shared colors and user-facing messages. */
+/**
+ * Shared colors and user-facing messages. The colors follow the active theme ({@link Themes}): they're refreshed
+ * whenever it changes, so every screen reads the current one.
+ */
 final class UiText {
-	static final int WHITE = 0xFFFFFFFF;
-	static final int GRAY = 0xFFA0A0A0;
-	static final int DARK_GRAY = 0xFF6A6A72;
-	static final int GREEN = 0xFF55FF55;
-	static final int RED = 0xFFFF5555;
-	static final int YELLOW = 0xFFFFFF55;
-	/** GolemAddons accent (violet) and secondary (teal). */
-	static final int ACCENT = 0xFF9D7BFF;
-	static final int ACCENT_2 = 0xFF5CE1C6;
-	static final int GOLD = 0xFFE0B04A;
+	static int WHITE;
+	static int GRAY;
+	static int DARK_GRAY;
+	static int GREEN;
+	static int RED;
+	static int YELLOW;
+	/** The theme's main accent and second accent (violet and teal by default). */
+	static int ACCENT;
+	static int ACCENT_2;
+	static int GOLD;
+	/** Widget, panel and screen surfaces. */
+	static int LABEL;
+	static int SURFACE;
+	static int SURFACE_HOVER;
+	static int PANEL_TOP;
+	static int PANEL_BOTTOM;
+	static int HEADER;
+	static int SIDEBAR;
+	static int BACKDROP;
+	static int TINT_TOP;
+	static int TINT_BOTTOM;
+	static int TRACK;
+	static int FIELD;
+	static int HUD_BG;
+
+	static {
+		Themes.listen(UiText::use);
+	}
 
 	private UiText() {
+	}
+
+	private static void use(Palette p) {
+		WHITE = p.text();
+		GRAY = p.muted();
+		DARK_GRAY = p.faint();
+		GREEN = p.good();
+		RED = p.bad();
+		YELLOW = p.warn();
+		ACCENT = p.accent();
+		ACCENT_2 = p.accent2();
+		GOLD = p.gold();
+		LABEL = p.label();
+		SURFACE = p.surface();
+		SURFACE_HOVER = p.surfaceHover();
+		PANEL_TOP = p.panelTop();
+		PANEL_BOTTOM = p.panelBottom();
+		HEADER = p.header();
+		SIDEBAR = p.sidebar();
+		BACKDROP = p.backdrop();
+		TINT_TOP = p.tintTop();
+		TINT_BOTTOM = p.tintBottom();
+		TRACK = p.track();
+		FIELD = p.field();
+		HUD_BG = p.hudBg();
 	}
 
 	static Component problem(RuleValidator.Problem problem, String detail) {

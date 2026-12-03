@@ -113,7 +113,7 @@ final class GolemButton extends AbstractButton {
 		int y = getY() + Math.round((1f - appear) * 4f);
 		int w = getWidth();
 		int h = getHeight();
-		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.lerpColor(0xD0141220, 0xF0241D3A, hover), a));
+		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.lerpColor(UiText.SURFACE, UiText.SURFACE_HOVER, hover), a));
 		graphics.outline(x, y, w, h, UiText.withAlpha(UiText.lerpColor(0x30FFFFFF, color, hover), a));
 		int bar = Math.round(w * (0.25f + 0.75f * hover));
 		graphics.fill(x + (w - bar) / 2, y + h - 2, x + (w + bar) / 2, y + h, UiText.withAlpha(color, a));
@@ -121,7 +121,7 @@ final class GolemButton extends AbstractButton {
 		if (flash > 0f) graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, UiText.withAlpha(color, flash * 0.35f));
 
 		Font font = Minecraft.getInstance().font;
-		int text = active ? UiText.lerpColor(0xFFE6E2F2, UiText.WHITE, hover) : UiText.GRAY;
+		int text = active ? UiText.lerpColor(UiText.LABEL, UiText.WHITE, hover) : UiText.GRAY;
 		graphics.centeredText(font, getMessage(), x + w / 2, y + (h - 8) / 2, UiText.withAlpha(text, a));
 	}
 

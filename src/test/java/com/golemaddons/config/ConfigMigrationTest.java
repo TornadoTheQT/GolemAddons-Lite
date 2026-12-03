@@ -80,4 +80,35 @@ class ConfigMigrationTest {
 		nulled.sanitize();
 		assertFalse(nulled.render.dragonHitboxes);
 	}
+
+	@Test
+	void olderConfigsGetTheNewSectionsWithoutChangingTheirLook() {
+		// A 0.1.16 config: no theme, dungeons or meme mode, and a scoreboard from before "follow mod theme".
+		GolemConfig old = new Gson().fromJson("{\"configVersion\":2,\"scoreboard\":{\"enabled\":true,\"theme\":\"FIRE\"}}", GolemConfig.class);
+		old.sanitize();
+		assertEquals("DEFAULT", old.theme);
+		assertTrue(old.dungeons.enabled);
+		assertFalse(old.memeMode.enabled, "Meme Mode is off until turned on");
+		assertFalse(old.scoreboard.followModTheme, "an existing scoreboard keeps the theme it chose");
+		assertEquals("FIRE", old.scoreboard.theme);
+		assertTrue(GolemConfig.defaults().scoreboard.followModTheme, "a new one follows the mod theme");
+
+		GolemConfig bad = new Gson().fromJson("{\"configVersion\":2,\"theme\":\"PLAID\",\"dungeons\":{\"bools\":null,\"ints\":{\"x\":null},"
+				+ "\"huds\":{\"map\":{\"x\":9,\"y\":-3,\"scale\":40}}},\"memeMode\":{\"volume\":500}}", GolemConfig.class);
+		bad.sanitize();
+		assertEquals("DEFAULT", bad.theme);
+		assertTrue(bad.dungeons.bools.isEmpty());
+		assertTrue(bad.dungeons.ints.isEmpty());
+		assertTrue(bad.dungeons.huds.get("map").x <= 1 && bad.dungeons.huds.get("map").y >= 0);
+		assertTrue(bad.dungeons.huds.get("map").scale <= GolemConfig.HudPosition.MAX_SCALE);
+		assertEquals(100, bad.memeMode.volume);
+
+		GolemConfig d = GolemConfig.defaults();
+		d.dungeons.bools.put("quiz.enabled", false);
+		d.dungeons.huds.put("dungeonMap", new GolemConfig.HudPosition(0.5f, 0.5f, 2f));
+		GolemConfig copy = d.copy();
+		d.dungeons.huds.get("dungeonMap").x = 0f;
+		assertFalse(copy.dungeons.bools.get("quiz.enabled"));
+		assertEquals(0.5f, copy.dungeons.huds.get("dungeonMap").x, "copies are deep");
+	}
 }

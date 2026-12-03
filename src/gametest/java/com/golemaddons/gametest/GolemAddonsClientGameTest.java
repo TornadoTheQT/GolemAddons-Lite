@@ -27,10 +27,13 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 	/** Each top-level category card and the feature tiles inside it (tiles that open a screen). */
 	private static final String[][] CATEGORIES = {
 			{"golemaddons.hub.selling", "golemaddons.hub.mining", "golemaddons.hub.dragon", "golemaddons.hub.pets", "golemaddons.hub.settings"},
-			{"golemaddons.hub.qol", "golemaddons.hub.autoclicker", "golemaddons.hub.camera", "golemaddons.hub.terminals", "golemaddons.hub.afk"},
+			{"golemaddons.hub.qol", "golemaddons.hub.autoclicker", "golemaddons.hub.camera", "golemaddons.hub.terminals", "golemaddons.hub.afk",
+					"golemaddons.hub.keybinds"},
 			{"golemaddons.hub.combat", "golemaddons.hub.riftborn", "golemaddons.hub.boneswap", "golemaddons.hub.chatcleaner"},
 			{"golemaddons.hub.visuals", "golemaddons.hub.scoreboard", "golemaddons.hub.cosmetics", "golemaddons.hub.animations",
-					"golemaddons.hub.world"}};
+					"golemaddons.hub.world", "golemaddons.hub.meme"},
+			{"golemaddons.hub.dungeons", "golemaddons.hub.dungeons.map", "golemaddons.hub.dungeons.puzzles", "golemaddons.hub.dungeons.alerts",
+					"golemaddons.hub.dungeons.chests"}};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -39,6 +42,7 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 			context.setScreen(() -> new GolemHubScreen(null));
 			context.waitTicks(30); // let the entrance animation finish
 			context.takeScreenshot("golemaddons-hub");
+			themes(context);
 			for (String[] category : CATEGORIES) {
 				context.setScreen(() -> new GolemHubScreen(null));
 				context.waitTicks(30);
@@ -69,6 +73,7 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 			scoreboardPages(context);
 			riftbornAndBones(context, world);
 			afkHud(context);
+			dungeonAndMeme(context, world);
 
 			// Terminals: the Look tab, then every practice terminal solved by clicking the GUI like a player.
 			context.setScreen(() -> new GolemHubScreen(null));
@@ -389,5 +394,91 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 			}
 		}
 		return null;
+	}
+
+	/** The hub in every theme, and the picker on it moving to the next theme. */
+	private static void themes(ClientGameTestContext context) {
+		for (var theme : com.golemaddons.theme.ModTheme.values()) {
+			setTheme(context, theme);
+			context.setScreen(() -> new GolemHubScreen(null));
+			context.waitTicks(30);
+			context.takeScreenshot("golemaddons-hub-theme-" + theme.name().toLowerCase(java.util.Locale.ROOT));
+		}
+		setTheme(context, com.golemaddons.theme.ModTheme.DEFAULT);
+		context.setScreen(() -> new GolemHubScreen(null));
+		context.waitTicks(30);
+		click(context, "golemaddons.hub.theme");
+		context.waitTicks(5);
+		var now = context.computeOnClient(mc -> com.golemaddons.theme.Themes.theme());
+		if (now != com.golemaddons.theme.ModTheme.AURORA) throw new AssertionError("theme picker went to " + now);
+		setTheme(context, com.golemaddons.theme.ModTheme.DEFAULT);
+	}
+
+	private static void setTheme(ClientGameTestContext context, com.golemaddons.theme.ModTheme theme) {
+		context.runOnClient(mc -> {
+			GolemConfig next = GolemAddonsClient.config().get().copy();
+			next.theme = theme.name();
+			GolemAddonsClient.config().save(next);
+		});
+	}
+
+	/**
+	 * In a dungeon with the custom scoreboard hiding the server's: the dungeon is still recognised and the map HUD
+	 * still draws. Then in the Rift: a Golden Eye drop line reaches Meme Mode's hook with its count.
+	 */
+	private static void dungeonAndMeme(ClientGameTestContext context, TestSingleplayerContext world) {
+		var server = world.getServer();
+		context.setScreen(() -> null);
+		context.waitTicks(5);
+		server.runCommand("scoreboard objectives add dg dummy \"DRAGSIM\"");
+		server.runCommand("scoreboard objectives setdisplay sidebar dg");
+		server.runCommand("team add d1");
+		server.runCommand("team modify d1 prefix \"The Catacombs (F1)\"");
+		server.runCommand("team join d1 dungeon1");
+		server.runCommand("team add d2");
+		server.runCommand("team modify d2 prefix \"[M] Friend 7,549\u2764\"");
+		server.runCommand("team join d2 mate1");
+		server.runCommand("scoreboard players set dungeon1 dg 5");
+		server.runCommand("scoreboard players set mate1 dg 4");
+		server.runCommand("give @p minecraft:filled_map[minecraft:map_id=0]");
+		context.runOnClient(mc -> {
+			GolemConfig next = GolemAddonsClient.config().get().copy();
+			next.scoreboard.enabled = true;
+			next.scoreboard.hideVanilla = true;
+			next.dungeons.enabled = true;
+			GolemAddonsClient.config().save(next);
+		});
+		context.waitTicks(45);
+		boolean hidden = context.computeOnClient(mc -> mc.level.getScoreboard().getDisplayObjective(net.minecraft.world.scores.DisplaySlot.SIDEBAR) == null);
+		if (!hidden) throw new AssertionError("the server's sidebar should be hidden");
+		if (!context.computeOnClient(mc -> com.golemaddons.dungeon.lib.Area.inDungeon())) {
+			throw new AssertionError("dungeon not recognised while the sidebar is hidden: " + context.computeOnClient(mc -> com.golemaddons.dungeon.lib.Area.sidebar()));
+		}
+		context.takeScreenshot("golemaddons-dungeon-hud");
+
+		// The Rift: Meme Mode on, a drop line, the hook hears it.
+		server.runCommand("team modify d1 prefix \"The Rift\"");
+		java.util.List<com.golemaddons.rift.RiftKill> kills = new java.util.concurrent.CopyOnWriteArrayList<>();
+		context.runOnClient(mc -> {
+			com.golemaddons.rift.MemeHooks.onKill(kills::add);
+			GolemConfig next = GolemAddonsClient.config().get().copy();
+			next.memeMode.enabled = true;
+			GolemAddonsClient.config().save(next);
+		});
+		context.waitTicks(25);
+		server.runCommand("tellraw @a \"RARE DROP! 2x Golden Eye (+50% Magic Find)\"");
+		context.waitTicks(40);
+		if (kills.size() != 1 || kills.getFirst().count(com.golemaddons.rift.RiftDrop.GOLDEN_EYE) != 2) {
+			throw new AssertionError("Meme Mode hook heard " + kills);
+		}
+		context.waitTicks(4);
+		context.takeScreenshot("golemaddons-meme-splash");
+		server.runCommand("scoreboard objectives remove dg");
+		context.runOnClient(mc -> {
+			GolemConfig next = GolemAddonsClient.config().get().copy();
+			next.memeMode.enabled = false;
+			next.scoreboard.enabled = false;
+			GolemAddonsClient.config().save(next);
+		});
 	}
 }

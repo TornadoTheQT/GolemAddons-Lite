@@ -320,10 +320,10 @@ final class SectionScreen extends Screen implements PaneHost {
 		super.extractBackground(graphics, mouseX, mouseY, delta);
 		backdrop.extract(graphics, width, height, 1f, (Util.getMillis() - openedAt) / 1000f);
 		// Sidebar
-		graphics.fillGradient(0, HEADER, sidebarW, height, 0xC8100D1C, 0xD0080710);
+		graphics.fillGradient(0, HEADER, sidebarW, height, UiText.SIDEBAR, UiText.PANEL_BOTTOM | 0xD0000000);
 		graphics.fill(sidebarW - 1, HEADER, sidebarW, height, 0x30FFFFFF);
 		// Header
-		graphics.fillGradient(0, 0, width, HEADER, 0xD0120E22, 0xB0000000);
+		graphics.fillGradient(0, 0, width, HEADER, UiText.HEADER, 0xB0000000);
 		graphics.fill(0, HEADER - 1, width, HEADER, UiText.withAlpha(UiText.ACCENT, 0.8f));
 		graphics.fill(0, HEADER - 1, width / 3, HEADER, UiText.withAlpha(accent, 0.7f));
 		graphics.text(font, Component.literal("GolemAddons").withColor(UiText.ACCENT & 0xFFFFFF), 8, 8, UiText.WHITE);
@@ -335,7 +335,7 @@ final class SectionScreen extends Screen implements PaneHost {
 			Component s = Component.translatable("golemaddons.section.saved");
 			graphics.text(font, s, width - 10 - font.width(s), 8, UiText.withAlpha(UiText.GREEN, saved));
 		}
-		if (!compact) graphics.text(font, title, 10, HEADER + 8, UiText.lerpColor(0xFFEDE9FF, accent, 0.4f));
+		if (!compact) graphics.text(font, title, 10, HEADER + 8, UiText.lerpColor(UiText.WHITE, accent, 0.4f));
 	}
 
 	@Override
@@ -425,7 +425,7 @@ final class SectionScreen extends Screen implements PaneHost {
 			g.item(tile.icon(), x + 6, y + (height - 16) / 2);
 			int tx = x + 27;
 			boolean on = index == selected;
-			int nameColor = UiText.withAlpha(on ? UiText.WHITE : UiText.lerpColor(0xFFC8C4D8, UiText.WHITE, hover), appear);
+			int nameColor = UiText.withAlpha(on ? UiText.WHITE : UiText.lerpColor(UiText.LABEL, UiText.WHITE, hover), appear);
 			g.text(font, fit(getMessage().getString(), width - 31), tx, y + 5, nameColor);
 			HubCard.Status status = safeStatus(tile);
 			if (status != null) {

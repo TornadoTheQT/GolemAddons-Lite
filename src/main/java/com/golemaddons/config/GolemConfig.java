@@ -36,6 +36,10 @@ public final class GolemConfig {
 	public Scoreboard scoreboard = new Scoreboard();
 	public PetSeller petSeller = new PetSeller();
 	public Keybinds keybinds = new Keybinds();
+	/** The mod-wide colour theme ({@link com.golemaddons.theme.ModTheme}). */
+	public String theme = "DEFAULT";
+	public Dungeons dungeons = new Dungeons();
+	public MemeMode memeMode = new MemeMode();
 
 	/** Where a movable HUD sits (fractions of the screen, so it survives resizes) and how big it is. */
 	public static final class HudPosition {
@@ -273,6 +277,70 @@ public final class GolemConfig {
 		}
 	}
 
+	/**
+	 * Dungeon helpers. Each feature's settings are stored by "feature.setting" key, so features add settings without
+	 * touching this class; {@link com.golemaddons.dungeon.lib.Feature} reads them with defaults and bounds.
+	 */
+	public static final class Dungeons {
+		public static final int MAX_TEXT = 256;
+		public boolean enabled = true;
+		public Map<String, Boolean> bools = new LinkedHashMap<>();
+		public Map<String, Integer> ints = new LinkedHashMap<>();
+		public Map<String, String> texts = new LinkedHashMap<>();
+		public Map<String, HudPosition> huds = new LinkedHashMap<>();
+
+		public Dungeons copy() {
+			Dungeons d = new Dungeons();
+			d.enabled = enabled;
+			d.bools = new LinkedHashMap<>(bools);
+			d.ints = new LinkedHashMap<>(ints);
+			d.texts = new LinkedHashMap<>(texts);
+			d.huds = new LinkedHashMap<>();
+			huds.forEach((k, v) -> d.huds.put(k, v.copy()));
+			return d;
+		}
+
+		void sanitize() {
+			if (bools == null) bools = new LinkedHashMap<>();
+			if (ints == null) ints = new LinkedHashMap<>();
+			if (texts == null) texts = new LinkedHashMap<>();
+			if (huds == null) huds = new LinkedHashMap<>();
+			bools.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+			ints.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+			texts.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+			texts.replaceAll((k, v) -> v.length() > MAX_TEXT ? v.substring(0, MAX_TEXT) : v);
+			huds.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+			huds.values().forEach(HudPosition::sanitize);
+		}
+	}
+
+	/** Meme Mode: effects when you kill a Special Zealot or Goop in the Rift, by what it dropped. */
+	public static final class MemeMode {
+		public boolean enabled = false;
+		public boolean zealot = true;
+		public boolean goop = true;
+		/** The on-screen splash for each kill. */
+		public boolean visuals = true;
+		public boolean sounds = true;
+		/** 0..100. */
+		public int volume = 100;
+
+		public MemeMode copy() {
+			MemeMode m = new MemeMode();
+			m.enabled = enabled;
+			m.zealot = zealot;
+			m.goop = goop;
+			m.visuals = visuals;
+			m.sounds = sounds;
+			m.volume = volume;
+			return m;
+		}
+
+		void sanitize() {
+			volume = Math.clamp(volume, 0, 100);
+		}
+	}
+
 	/** Custom scoreboard: the server's sidebar redrawn with chosen lines, order, background theme and text. */
 	public static final class Scoreboard {
 		public static final int MAX_ELEMENTS = 40;
@@ -292,6 +360,8 @@ public final class GolemConfig {
 		public int padding = 5;
 		public int lineSpacing = 1;
 		public String theme = "AURORA";
+		/** Use the mod theme's matching background instead of {@link #theme}. Null in configs from before it existed (kept off). */
+		public Boolean followModTheme;
 		/** Colours per theme, so switching back and forth keeps each one's edits. */
 		public Map<String, ThemeColors> themeColors = new LinkedHashMap<>();
 		/** Background opacity, 0-100. */
@@ -372,6 +442,7 @@ public final class GolemConfig {
 			c.padding = padding;
 			c.lineSpacing = lineSpacing;
 			c.theme = theme;
+			c.followModTheme = followModTheme;
 			c.themeColors = new LinkedHashMap<>();
 			themeColors.forEach((k, v) -> c.themeColors.put(k, v.copy()));
 			c.opacity = opacity;
@@ -408,6 +479,7 @@ public final class GolemConfig {
 			if (!java.util.Set.of("LEFT", "CENTER", "RIGHT").contains(align)) align = "LEFT";
 			if (!java.util.Set.of("NONE", "SOLID", "THEME").contains(borderStyle)) borderStyle = "THEME";
 			theme = com.golemaddons.scoreboard.ScoreboardTheme.of(theme).name();
+			if (followModTheme == null) followModTheme = false;
 			if (themeColors == null) themeColors = new LinkedHashMap<>();
 			themeColors.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
 			padding = Math.clamp(padding, 1, 12);
@@ -911,6 +983,7 @@ public final class GolemConfig {
 		rules.add(new SellRule(false, "Enchanted Obsidian", "Enchanted Obsidian", "", false));
 		rules.add(new SellRule(false, "Enchanted End Stone", "Enchanted End ?[Ss]tone", "", false));
 		rules.add(new SellRule(false, "Enchanted Crying Obsidian", "Enchanted Crying Obsidian", "", false));
+		config.scoreboard.followModTheme = true;
 		return config;
 	}
 
@@ -935,6 +1008,9 @@ public final class GolemConfig {
 		c.scoreboard = scoreboard.copy();
 		c.petSeller = petSeller.copy();
 		c.keybinds = keybinds.copy();
+		c.theme = theme;
+		c.dungeons = dungeons.copy();
+		c.memeMode = memeMode.copy();
 		return c;
 	}
 
@@ -958,6 +1034,11 @@ public final class GolemConfig {
 		if (petSeller == null) petSeller = new PetSeller();
 		if (keybinds == null) keybinds = new Keybinds();
 		keybinds.sanitize();
+		theme = com.golemaddons.theme.ModTheme.of(theme).name();
+		if (dungeons == null) dungeons = new Dungeons();
+		dungeons.sanitize();
+		if (memeMode == null) memeMode = new MemeMode();
+		memeMode.sanitize();
 		petSeller.sanitize();
 		chatCleaner.sanitize();
 		scoreboard.sanitize();

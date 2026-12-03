@@ -168,7 +168,7 @@ final class GolemCycle<T> extends AbstractButton {
 		int h = getHeight();
 		int accent = UiText.ACCENT;
 
-		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.lerpColor(0xD0141220, 0xF0201A32, hover), a));
+		graphics.fill(x, y, x + w, y + h, UiText.withAlpha(UiText.lerpColor(UiText.SURFACE, UiText.SURFACE_HOVER, hover), a));
 		graphics.outline(x, y, w, h, UiText.withAlpha(UiText.lerpColor(0x30FFFFFF, accent, hover * 0.8f), a));
 		int textY = y + (h - 8) / 2;
 
@@ -182,9 +182,9 @@ final class GolemCycle<T> extends AbstractButton {
 			int ty = y + (h - trackH) / 2;
 			if (!onlyValue) {
 				int textW = tx - x - 12;
-				graphics.text(font, fit(font, label, textW), x + 7, textY, UiText.withAlpha(UiText.lerpColor(0xFFD6D2E2, UiText.WHITE, hover), a), false);
+				graphics.text(font, fit(font, label, textW), x + 7, textY, UiText.withAlpha(UiText.lerpColor(UiText.LABEL, UiText.WHITE, hover), a), false);
 			}
-			graphics.fill(tx, ty, tx + trackW, ty + trackH, UiText.withAlpha(UiText.lerpColor(0xFF3A3648, UiText.ACCENT_2, knob), a));
+			graphics.fill(tx, ty, tx + trackW, ty + trackH, UiText.withAlpha(UiText.lerpColor(UiText.TRACK, UiText.ACCENT_2, knob), a));
 			int kx = tx + 1 + Math.round(knob * (trackW - trackH));
 			graphics.fill(kx, ty + 1, kx + trackH - 2, ty + trackH - 1, UiText.withAlpha(UiText.WHITE, a));
 			return;

@@ -31,9 +31,9 @@ final class PreviewBackdrop {
 		int horizon = y0 + Math.round(h * 0.58f);
 
 		// Sky: deep violet at the top to a warm violet-teal haze at the horizon.
-		g.fillGradient(x0, y0, x1, horizon, 0xFF0C0A1C, 0xFF2B2150);
+		g.fillGradient(x0, y0, x1, horizon, UiText.lerpColor(0xFF000000, UiText.PANEL_TOP | 0xFF000000, 0.6f), UiText.lerpColor(UiText.PANEL_TOP | 0xFF000000, UiText.ACCENT, 0.18f));
 		// Floor: dark, fading into the distance.
-		g.fillGradient(x0, horizon, x1, y1, 0xFF120F22, 0xFF07060E);
+		g.fillGradient(x0, horizon, x1, y1, UiText.PANEL_TOP | 0xFF000000, UiText.PANEL_BOTTOM | 0xFF000000);
 
 		// Horizon glow, gently breathing.
 		float pulse = 0.75f + 0.25f * (float) Math.sin(t * 1.3f);

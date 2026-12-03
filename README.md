@@ -1,6 +1,6 @@
 # GolemAddons
 
-A client-side Fabric mod for **Minecraft 26.1.2**. Press **K** to open the GolemAddons menu. It has five cards. Selling, QoL, Combat and Visuals open a section: its pages are listed down the left, so you can switch between them in one click, and the page on the right scrolls smoothly when it is taller than your window. Every page in a section edits the same settings, saved when you leave the section (or with **Save**); **Undo changes** puts them back.
+A client-side Fabric mod for **Minecraft 26.1.2**. Press **K** to open the GolemAddons menu. It has six cards. Selling, QoL, Combat, Visuals and Dungeons open a section: its pages are listed down the left, so you can switch between them in one click, and the page on the right scrolls smoothly when it is taller than your window. Every page in a section edits the same settings, saved when you leave the section (or with **Save**); **Undo changes** puts them back.
 
 - **Selling**
   - **Mining Sell Rules**: highlights items matching your own regex rules, e.g. Enchanted Obsidian, on the sell screen.
@@ -12,6 +12,7 @@ A client-side Fabric mod for **Minecraft 26.1.2**. Press **K** to open the Golem
   - **Camera**: skip the front F5 view, set the third-person distance, and let the camera pass through blocks.
   - **Terminals**: Floor 7 terminal solvers with a compact, recolourable GUI that shows the answer.
   - **AFK Helper**: a dragon tracker HUD for /afk sessions, and an alert when a session is interrupted by a warp or disconnect.
+  - **Keybinds**: keys or key combos that run one or more commands.
 - **Combat**
   - **Riftborn Seraph**: anchor outlines and an attunement hint during the fight.
   - **Bonemerang HUD**: how many Bonemerangs in your hotbar are ready.
@@ -21,9 +22,11 @@ A client-side Fabric mod for **Minecraft 26.1.2**. Press **K** to open the Golem
   - **Cosmetics**: a custom name and cape that every other GolemAddons player sees, on any server, with a live preview of your player.
   - **Animations**: move, rotate, scale and re-time your first-person held item, with a live preview and shareable presets.
   - **World**: hide debuff screen effects, clear the Rift's purple haze, and dragon hit-part outlines.
+  - **Meme Mode**: a splash and your own sounds when you kill a Special Zealot or a Goop in the Rift, by what it dropped.
+- **Dungeons**: the live map, a room tracker, room glow and outlines, solvers for every puzzle, key and blood room alerts, and Chest Roll and Chest Profit for reward chests.
 - **Party Finder**: list and join GDrag and NDrag parties with other GolemAddons players on the same server, live. Also `/gapf`.
 
-The bottom-right of the menu shows the version and a refresh button. Click the refresh button to check for updates (or to install one that is ready); click the version to open the update settings and changelog. A short note next to them says what happened.
+The bottom-left of the menu picks the **theme** for the whole mod. The bottom-right shows the version and a refresh button. Click the refresh button to check for updates (or to install one that is ready); click the version to open the update settings and changelog. A short note next to them says what happened.
 
 The menu is drawn on a fixed 640×360 layout scaled to your window, so it fills the screen the same way at any GUI scale.
 
@@ -279,6 +282,40 @@ contains the text you set and how many aren't on cooldown. Move and resize it li
 - G and Ctrl+G are different keybinds. A key that Minecraft also uses (with no modifier) is shown in yellow: both will happen.
 - Each row has its own On/Off, and **Keybinds** turns them all off. Client commands like `/gaafk` work too.
 
+## Dungeons
+
+**GolemAddons menu → Dungeons.** Four pages, each feature with its own switch and settings, and **All dungeon helpers** turns them all off at once. Adapted from Lazarus by lauchydev, with permission (see `THIRD_PARTY_NOTICES.md`).
+
+- **Map & Rooms:** the live dungeon map on screen without holding it (you and your teammates as smooth markers, hidden in the boss room); a room tracker; room glow (only the mobs in your room glow); teammate outlines; wither and blood door boxes; trails to special rooms; and the Dungeonbreaker path to the blood room.
+- **Puzzles:** Quiz (learns answers as you get them right), Three Weirdos, Tic Tac Toe, Higher or Lower, Ice Fill, Ice Path, Boulder, Creeper Beams, Teleport Maze, Simon Says, and the gates' Arrow Align and Lights devices. Solvers only highlight; they never click for you or block a click.
+- **Alerts:** Wither and Blood Key drops (toast, sound, outline and a trail to the door), the blood room countdown (learned from your runs), the 300 score alert, and Floor VII terminal boxes and progress.
+- **Chests:** **Chest Roll** — a case-opening strip spins when you open a Bedrock Chest and lands on its best item (click, Space or Esc skips; nothing is sent to the server) — and **Chest Profit**, a panel beside each reward chest with its value, cost and profit, and the best chest this run. Prices come from dragsim.co's public market (bazaar bid, else recent auction sales), fetched at most every 30 minutes and cached in `config/golemaddons/cache`.
+
+Readouts with a HUD (map, room tracker, blood room, terminal status) have **Move & resize**. Everything that reads the sidebar (where you are, the score, your teammates) still works while the custom scoreboard hides the server's sidebar, and the custom scoreboard shows the dungeon's lines under Activity. Terminal *solving* stays in QoL → Terminals; the dungeon pages don't duplicate it.
+
+## Themes
+
+The **Theme** button at the bottom left of the main menu picks the colours for the whole mod: menus, HUDs (AFK, dungeon readouts), in-world highlights (dragon hitboxes) and Meme Mode. Click for the next theme, right-click for the previous, or scroll over it: Default, Aurora, Matrix, Fire, Ocean, Mono and Sakura. The custom scoreboard has **Follow mod theme** (Background tab) to use the matching background; scoreboards set up before this keep the theme they chose until you turn it on. Colours you picked yourself (terminal colours, anchor colours) are kept.
+
+## Meme Mode
+
+**Visuals → Meme Mode** (off by default). When you kill a **Special Zealot** or a **Goop** in the Rift, it shows what the mob dropped and plays the sound you've set for it.
+
+- A kill is a mob you hit dying within 6 seconds. Drops come from the server's drop lines *and* what lands in your inventory just after, so unannounced Goop counts too; the same drop seen both ways counts once.
+- Special Zealot: Golden Eye (1-3), Rift Pass, Warden Catalyst, Lustrous Orb, Divine Golden Eye. Goop: Goop (1-2), Gelatinous Glob.
+- **Preview** buttons show each splash without a kill.
+
+**Adding sounds.** Each kill sets off triggers, most specific first: `drop.<item>.<count>`, `drop.<item>`, `kill.<mob>.empty` (nothing dropped), `kill.<mob>`. The first one with a sound plays, as `golemaddons:meme.<trigger>`, e.g. `golemaddons:meme.drop.golden_eye.3` or `golemaddons:meme.kill.goop`. Define them in `assets/golemaddons/sounds.json` (in the mod or a resource pack), with the `.ogg` files under `assets/golemaddons/sounds/`:
+
+```json
+{
+  "meme.drop.golden_eye.3": { "sounds": ["golemaddons:meme/triple_eye"] },
+  "meme.kill.goop": { "sounds": ["golemaddons:meme/goop"] }
+}
+```
+
+Undefined triggers are skipped silently. In code, `MemeHooks.onKill(kill -> ...)` and `MemeHooks.onDrop((drop, count) -> ...)` hear every kill, and `MemeEffects.visual(trigger, visual)` replaces the splash for a trigger.
+
 ## Custom scoreboard
 
 **Visuals → Scoreboard** redraws the server's sidebar your way (off until you turn it on):
@@ -406,6 +443,11 @@ com.golemaddons
     PartyFinderFeature     connection lifecycle, live listings, invites via the tab list, notifications
     PartyFinderCommands    /gapf
   ui/PartyFinderScreen, MyPartyScreen, PartyUi   browse list, your party, chips and heads
+  theme/                   ModTheme (the palettes), Palette (colour roles), Themes (the active one, listeners)
+  dungeon/                 dungeon features adapted from Lazarus (with permission); pure solvers unit tested
+    lib/                   the adapter: config-backed settings, sidebar (hide-safe), chat, gizmos, HUD, toast
+    DungeonFeatures        the features and the Dungeons pages they're on; DungeonMarket (dragsim.co prices)
+  rift/                    Meme Mode: DropLine, RiftKillTracker (unit tested), MemeHooks, MemeTrigger, MemeEffects
   src/gametest/            in-game smoke test: `./gradlew runClientGameTest` opens every screen and saves screenshots
 worker/                    Cloudflare Worker: cosmetics (KV) and the party finder (Durable Objects); own README and tests
 ```
