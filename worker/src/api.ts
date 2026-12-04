@@ -20,6 +20,12 @@ const PROFILE_TTL_S = 60;
 const ABSENT_TTL_S = 300;
 const MEMORY_MAX = 10_000;
 const VERIFY_PER_MINUTE = 10;
+/** The changes feed: cosmetics updated in the last 10 minutes, so clients pick a change up within a minute. */
+const CHANGES_KEY = "changes";
+const CHANGES_WINDOW_MS = 10 * 60_000;
+const CHANGES_MAX = 200;
+/** How long the feed is cached (memory, then the edge cache): it is fetched by every client once a minute. */
+const CHANGES_TTL_S = 20;
 
 export interface KV {
 	get(key: string, type: "text"): Promise<string | null>;
@@ -76,6 +82,7 @@ const CONNECTS_PER_MINUTE = 12;
 
 export function resetMemoryForTests(): void {
 	memory.clear();
+	changesMemo = null;
 	verifyCounts.clear();
 	connectCounts.clear();
 }
@@ -100,6 +107,7 @@ async function route(request: Request, deps: Deps): Promise<Response> {
 	if (path === "/v1/auth/challenge") return method === "POST" ? challenge(request, deps) : error(405, "method_not_allowed");
 	if (path === "/v1/auth/verify") return method === "POST" ? verify(request, deps) : error(405, "method_not_allowed");
 	if (path === "/v1/profile") return method === "PUT" ? update(request, deps) : error(405, "method_not_allowed");
+	if (path === "/v1/changes") return method === "GET" ? changes(request, deps) : error(405, "method_not_allowed");
 	const cape = /^\/v1\/cape\/([0-9a-f]{64})\.png$/.exec(path);
 	if (cape) return method === "GET" ? getCape(request, deps, cape[1]) : error(405, "method_not_allowed");
 	if (path === "/v1/pf/ws") return method === "GET" ? partyFinder(request, deps, url) : error(405, "method_not_allowed");
@@ -334,6 +342,7 @@ async function update(request: Request, deps: Deps): Promise<Response> {
 	}
 	remember(uuid, saved, now);
 	if (deps.cache) deps.waitUntil(deps.cache.delete(cacheKey(origin, uuid)).catch(() => false));
+	await recordChange(deps, origin, uuid, saved, now);
 	return json({ name: saved?.name ?? null, cape: saved?.cape ?? null });
 }
 
@@ -347,6 +356,7 @@ async function adminDelete(request: Request, deps: Deps, rawUuid: string): Promi
 	await deps.kv.delete(`p:${uuid}`);
 	memory.delete(uuid);
 	if (deps.cache) deps.waitUntil(deps.cache.delete(cacheKey(new URL(request.url).origin, uuid)).catch(() => false));
+	await recordChange(deps, new URL(request.url).origin, uuid, null, deps.now());
 	return json({ deleted: uuid });
 }
 
@@ -409,4 +419,77 @@ function error(status: number, code: string, retryAfter = 0): Response {
 	const headers: Record<string, string> = { ...JSON_HEADERS };
 	if (retryAfter > 0) headers["Retry-After"] = String(retryAfter);
 	return new Response(JSON.stringify({ error: code }), { status, headers });
+}
+
+// ---- changes feed ----
+
+/** One change: whose cosmetics changed, what they are now (both null when removed), and when. */
+interface Change {
+	u: string;
+	n: string | null;
+	c: string | null;
+	t: number;
+}
+
+/** The feed as last built in this isolate, and until when it can be served as is. */
+let changesMemo: { body: string; expires: number } | null = null;
+
+function changesCacheKey(origin: string): Request {
+	return new Request(`${origin}/__cache/v1/changes`);
+}
+
+/** Stored changes, re-validated and limited to the window. */
+function readChanges(text: string | null, now: number): Change[] {
+	if (!text) return [];
+	try {
+		const raw = JSON.parse(text) as unknown;
+		if (!Array.isArray(raw)) return [];
+		const out: Change[] = [];
+		for (const e of raw) {
+			if (!e || typeof e !== "object") continue;
+			const c = e as Partial<Change>;
+			const u = normalizeUuid(c.u);
+			if (!u || typeof c.t !== "number" || now - c.t > CHANGES_WINDOW_MS || c.t > now + 60_000) continue;
+			const n = typeof c.n === "string" && parseName(c.n).ok ? c.n : null;
+			const cape = typeof c.c === "string" && SHA256_HEX.test(c.c) ? c.c : null;
+			out.push({ u, n, c: cape, t: c.t });
+		}
+		return out.slice(-CHANGES_MAX);
+	} catch {
+		return [];
+	}
+}
+
+/** Adds (or replaces) this player's entry in the feed and drops this isolate's and this edge's cached copy. */
+async function recordChange(deps: Deps, origin: string, uuid: string, profile: Profile | null, now: number): Promise<void> {
+	const list = readChanges(await deps.kv.get(CHANGES_KEY, "text"), now).filter((c) => c.u !== uuid);
+	list.push({ u: uuid, n: profile?.name ?? null, c: profile?.cape ?? null, t: now });
+	await deps.kv.put(CHANGES_KEY, JSON.stringify(list.slice(-CHANGES_MAX)));
+	changesMemo = null;
+	if (deps.cache) deps.waitUntil(deps.cache.delete(changesCacheKey(origin)).catch(() => false));
+}
+
+/**
+ * GET /v1/changes: every cosmetics change of the last 10 minutes, with the new name and cape, so a client applies a
+ * change near it at once instead of waiting for its 10-minute refresh. One small answer for everyone: served from
+ * this isolate's memory, then the edge cache, and read from KV at most every 20 seconds per edge.
+ */
+async function changes(request: Request, deps: Deps): Promise<Response> {
+	const now = deps.now();
+	const headers = { ...JSON_HEADERS, "Cache-Control": `public, max-age=${CHANGES_TTL_S}` };
+	if (changesMemo && changesMemo.expires > now) return new Response(changesMemo.body, { headers });
+	const key = changesCacheKey(new URL(request.url).origin);
+	if (deps.cache) {
+		const cached = await deps.cache.match(key).catch(() => undefined);
+		if (cached) {
+			const body = await cached.text();
+			changesMemo = { body, expires: now + CHANGES_TTL_S * 1000 };
+			return new Response(body, { headers });
+		}
+	}
+	const list = readChanges(await deps.kv.get(CHANGES_KEY, "text"), now);
+	const body = JSON.stringify({ now, changes: list.map((c) => ({ uuid: c.u, name: c.n, cape: c.c, at: c.t })) });
+	changesMemo = { body, expires: now + CHANGES_TTL_S * 1000 };
+	if (deps.cache) deps.waitUntil(deps.cache.put(key, new Response(body, { headers })).catch(() => undefined));
+	return new Response(body, { headers });
 }

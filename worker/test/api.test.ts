@@ -222,7 +222,7 @@ describe("capes", () => {
 		// Another player with the same image: the c: key is not written again.
 		const other = "e".repeat(32);
 		await handle(req("PUT", "/v1/profile", { capeUrl: IMG }, { Authorization: await bearer(clock.now, other) }), deps);
-		expect(kv.writes).toBe(writesAfterFirst + 1); // only the second profile
+		expect(kv.writes).toBe(writesAfterFirst + 2); // the second profile and its changes-feed entry; the image is not stored again
 
 		const served = await handle(req("GET", `/v1/cape/${cape}.png`), deps);
 		expect(served.headers.get("Content-Type")).toBe("image/png");
@@ -329,5 +329,50 @@ describe("admin", () => {
 		const { deps } = makeDeps();
 		deps.env.ADMIN_SECRET = undefined;
 		expect((await handle(req("DELETE", `/v1/admin/profile/${UUID}`, undefined, { "X-Admin-Secret": "" }), deps)).status).toBe(404);
+	});
+});
+
+describe("changes feed", () => {
+	type Feed = { now: number; changes: { uuid: string; name: string | null; cape: string | null; at: number }[] };
+	const OTHER = "11111111222233334444555555555555";
+
+	it("lists each update once, latest first-come order, with the new name", async () => {
+		const { deps, clock } = makeDeps();
+		let feed = (await (await handle(req("GET", "/v1/changes"), deps)).json()) as Feed;
+		expect(feed.changes).toEqual([]);
+		await handle(req("PUT", "/v1/profile", { name: "&6Zach" }, { Authorization: await bearer(clock.now) }), deps);
+		await handle(req("PUT", "/v1/profile", { name: "&bOther" }, { Authorization: await bearer(clock.now, OTHER) }), deps);
+		feed = (await (await handle(req("GET", "/v1/changes"), deps)).json()) as Feed;
+		expect(feed.changes.map((c) => [c.uuid, c.name])).toEqual([[UUID, "&6Zach"], [OTHER, "&bOther"]]);
+		// A second change of the same player replaces the first.
+		clock.now += 60_000;
+		await handle(req("PUT", "/v1/profile", { name: null }, { Authorization: await bearer(clock.now) }), deps);
+		feed = (await (await handle(req("GET", "/v1/changes"), deps)).json()) as Feed;
+		expect(feed.changes.map((c) => [c.uuid, c.name])).toEqual([[OTHER, "&bOther"], [UUID, null]]);
+	});
+
+	it("keeps ten minutes of changes", async () => {
+		const { deps, clock } = makeDeps();
+		await handle(req("PUT", "/v1/profile", { name: "&6Zach" }, { Authorization: await bearer(clock.now) }), deps);
+		clock.now += 10 * 60_000 + 1;
+		resetMemoryForTests();
+		const feed = (await (await handle(req("GET", "/v1/changes"), deps)).json()) as Feed;
+		expect(feed.changes).toEqual([]);
+	});
+
+	it("is read from KV at most once while cached", async () => {
+		const { deps, kv } = makeDeps();
+		await handle(req("GET", "/v1/changes"), deps);
+		const reads = kv.reads;
+		for (let i = 0; i < 20; i++) await handle(req("GET", "/v1/changes"), deps);
+		expect(kv.reads).toBe(reads);
+		expect((await handle(req("POST", "/v1/changes"), deps)).status).toBe(405);
+	});
+
+	it("ignores damaged stored entries", async () => {
+		const { deps, kv, clock } = makeDeps();
+		kv.data.set("changes", JSON.stringify([{ u: "nope", n: "x", t: clock.now }, { u: UUID, n: "&zbad", c: "zz", t: clock.now }, "junk"]));
+		const feed = (await (await handle(req("GET", "/v1/changes"), deps)).json()) as Feed;
+		expect(feed.changes).toEqual([{ uuid: UUID, name: null, cape: null, at: clock.now }]);
 	});
 });

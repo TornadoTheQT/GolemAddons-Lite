@@ -31,6 +31,13 @@ final class CosmeticsApi {
 	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(8);
 
 	/** What the server says a player has. Either field may be null. Not yet validated by the client. */
+	/** One entry of the changes feed: whose cosmetics changed, what they are now (null when removed), and when. */
+	record Change(UUID uuid, RemoteProfile profile, long at) {
+	}
+
+	/** The changes feed holds at most 200 small entries. */
+	private static final int MAX_CHANGES_BYTES = 64 * 1024;
+
 	record RemoteProfile(String name, String cape) {
 	}
 
@@ -85,6 +92,24 @@ final class CosmeticsApi {
 			if (uuid != null && e.getValue().isJsonObject()) {
 				out.put(uuid, profile(e.getValue().getAsJsonObject()));
 			}
+		}
+		return out;
+	}
+
+	/** Every cosmetics change of the last 10 minutes (GET /v1/changes). Malformed entries are skipped. */
+	List<Change> changes() throws IOException {
+		JsonObject res = parse(send(request("v1/changes").GET().build(), MAX_CHANGES_BYTES));
+		List<Change> out = new java.util.ArrayList<>();
+		JsonElement list = res.get("changes");
+		if (list == null || !list.isJsonArray()) return out;
+		for (JsonElement e : list.getAsJsonArray()) {
+			if (!e.isJsonObject()) continue;
+			JsonObject o = e.getAsJsonObject();
+			UUID uuid = Hashes.parseUuid(optionalString(o, "uuid"));
+			JsonElement at = o.get("at");
+			if (uuid == null || at == null || !at.isJsonPrimitive() || !at.getAsJsonPrimitive().isNumber()) continue;
+			RemoteProfile p = profile(o);
+			out.add(new Change(uuid, p.name() == null && p.cape() == null ? null : p, at.getAsLong()));
 		}
 		return out;
 	}

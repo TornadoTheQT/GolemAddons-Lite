@@ -38,15 +38,16 @@ class ProfileCacheTest {
 	}
 
 	@Test
-	void negativeEntriesLastLonger() {
+	void everyoneIsAskedAboutAgainAfterTenMinutes() {
 		cache.request(a);
 		cache.drain(10);
 		cache.resolved(a, null);
 		assertNull(cache.value(a));
-		now.addAndGet(ProfileCache.FRESH_MS);
-		assertFalse(cache.request(a));
-		now.addAndGet(ProfileCache.ABSENT_MS - ProfileCache.FRESH_MS);
-		assertTrue(cache.request(a));
+		now.addAndGet(ProfileCache.ABSENT_MS - 1);
+		assertFalse(cache.request(a), "no cosmetics: not asked again within 10 minutes");
+		now.addAndGet(1);
+		assertTrue(cache.request(a), "asked again after 10 minutes, so a new name shows");
+		assertTrue(ProfileCache.ABSENT_MS == 10 * 60_000L && ProfileCache.FRESH_MS == 10 * 60_000L);
 	}
 
 	@Test

@@ -225,3 +225,7 @@ The GolemAddons repository is private, so the mod's updater asks this worker ins
 3. Deploy (`npx wrangler deploy`), then open `https://golemaddons-cosmetics.<you>.workers.dev/v1/updates/latest`: it should show the newest release. Until the token is set it answers `updates_unconfigured`.
 
 When the token expires the in-game check shows an error; make a new one and repeat step 2.
+
+## Changes feed
+
+`GET /v1/changes` lists every cosmetics change of the last 10 minutes (UUID, new name and cape, time), so clients apply a change near them within a minute instead of waiting for their 10-minute refresh. It's kept in one KV key, updated on each profile change or moderation delete, and served from memory and the edge cache for 20 seconds, so KV is read at most a few times a minute per edge however many clients poll it.

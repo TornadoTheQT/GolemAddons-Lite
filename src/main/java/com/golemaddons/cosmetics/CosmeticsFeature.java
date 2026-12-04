@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -80,6 +81,15 @@ public final class CosmeticsFeature {
 	/** Swaps usernames (and a rank right before them) for custom names in chat, sidebar, tab list and nametags. */
 	private final NameRewriter names = new NameRewriter();
 	private final AtomicBoolean batchInFlight = new AtomicBoolean();
+	/**
+	 * The changes feed: fetched once a minute while you're on a server, so a player near you who changes their name
+	 * or cape shows the change within a minute; everyone else refreshes every 10 minutes ({@link ProfileCache}).
+	 */
+	static final long CHANGES_EVERY_MS = 60_000;
+	private final AtomicBoolean changesInFlight = new AtomicBoolean();
+	private long changesDueAt;
+	/** The newest change applied per player, so the same change is never applied twice. */
+	private final Map<UUID, Long> appliedChanges = new java.util.concurrent.ConcurrentHashMap<>();
 	private final AtomicBoolean updating = new AtomicBoolean();
 	private final AtomicInteger consecutiveFailures = new AtomicInteger();
 
@@ -317,6 +327,16 @@ public final class CosmeticsFeature {
 			textures.tick();
 		}
 		long now = System.currentTimeMillis();
+		if (now >= changesDueAt && mc.getConnection() != null && !changesInFlight.get()) {
+			changesDueAt = now + CHANGES_EVERY_MS;
+			Set<UUID> here = onlineHere(mc);
+			changesInFlight.set(true);
+			try {
+				executor.execute(() -> runChanges(current, c, here));
+			} catch (RuntimeException e) {
+				changesInFlight.set(false);
+			}
+		}
 		int queued = c.queued();
 		if (queued == 0 || now < pausedUntil || batchInFlight.get()) {
 			return;
@@ -381,6 +401,39 @@ public final class CosmeticsFeature {
 			noteFailure(t);
 		} finally {
 			batchInFlight.set(false);
+		}
+	}
+
+	/** You and everyone in the tab list right now (client thread). */
+	private Set<UUID> onlineHere(Minecraft mc) {
+		Set<UUID> here = new java.util.HashSet<>();
+		UUID me = self();
+		if (me != null) here.add(me);
+		ClientPacketListener connection = mc.getConnection();
+		if (connection != null) {
+			for (PlayerInfo info : connection.getOnlinePlayers()) {
+				UUID id = info.getProfile().id();
+				if (id != null) here.add(id);
+			}
+		}
+		return here;
+	}
+
+	/** Applies the changes of players near you, each once. A failure just waits for the next minute. */
+	private void runChanges(CosmeticsApi current, ProfileCache<Cosmetic> c, Set<UUID> here) {
+		try {
+			for (CosmeticsApi.Change change : current.changes()) {
+				if (!here.contains(change.uuid())) continue;
+				Long applied = appliedChanges.get(change.uuid());
+				if (applied != null && applied >= change.at()) continue;
+				appliedChanges.put(change.uuid(), change.at());
+				c.resolved(change.uuid(), toCosmetic(change.profile()));
+			}
+			if (appliedChanges.size() > 2_000) appliedChanges.clear();
+		} catch (Throwable t) {
+			// The feed is only a shortcut: the 10-minute refresh still covers everyone.
+		} finally {
+			changesInFlight.set(false);
 		}
 	}
 

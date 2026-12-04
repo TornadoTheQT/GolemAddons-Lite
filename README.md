@@ -197,6 +197,8 @@ Set them in **GolemAddons → Visuals → Cosmetics**: type a name or a cape lin
 
 **Server setup:** the cosmetics server is a free Cloudflare Worker that you deploy once. See [worker/README.md](worker/README.md). Put its URL in `gradle.properties` (`cosmetics_api_url=`) before building the jar you share. With no URL, cosmetics stay off.
 
+**How often names and capes refresh.** Each player's cosmetics are fetched from the server (Cloudflare KV), cached, and fetched again every 10 minutes. On top of that, once a minute while you're on a server, the mod reads a small feed of the last 10 minutes' changes, cached at Cloudflare's edge, and applies the ones for players in your tab list. So when someone near you changes their name or cape, you see it within about a minute, without everyone re-requesting everyone.
+
 ## Auto Clicker
 
 Open **GolemAddons → QoL → Auto Clicker**, click **Hold to click** and press the key or mouse button you want (Escape clears it; side mouse buttons work well). Set **Min** and **Max** CPS (1 to 20), then Save. In game, with no menu open, hold that key: it left-clicks at a random rate between the two values, picking a new random gap before every click.

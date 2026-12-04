@@ -17,7 +17,9 @@ import java.util.function.LongSupplier;
  */
 public final class ProfileCache<V> {
 	public static final long FRESH_MS = 10 * 60_000L;
-	public static final long ABSENT_MS = 15 * 60_000L;
+	/** Players with no cosmetics are asked about again as often: a new name shows within this (or within a minute
+	 * through the changes feed when it's someone near you). */
+	public static final long ABSENT_MS = 10 * 60_000L;
 	public static final long FIRST_RETRY_MS = 30_000L;
 	public static final long MAX_RETRY_MS = 10 * 60_000L;
 	public static final int MAX_ENTRIES = 5_000;
