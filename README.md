@@ -17,12 +17,13 @@ A client-side Fabric mod for **Minecraft 26.1.2**. Press **K** to open the Golem
   - **Riftborn Seraph**: anchor outlines and an attunement hint during the fight.
   - **Bonemerang HUD**: how many Bonemerangs in your hotbar are ready.
   - **Chat Cleaner**: hides the slayer messages that repeat every fight (hitshields, mechanics, splits, anchors, Soulcry), group by group, plus your own filters.
+  - **Glacial Scythe**: hides the ice bolt's particles and draws one customizable line instead.
 - **Visuals**
   - **Scoreboard**: your own version of the server's sidebar. Pick and drag the lines into any order, add your own text (colour codes and placeholders), and choose an animated theme.
   - **Cosmetics**: a custom name and cape that every other GolemAddons player sees, on any server, with a live preview of your player.
   - **Animations**: move, rotate, scale and re-time your first-person held item, with a live preview and shareable presets.
   - **World**: hide debuff screen effects, clear the Rift's purple haze, and dragon hit-part outlines.
-  - **Meme Mode**: a splash and your own sounds when you kill a Special Zealot or a Goop in the Rift, by what it dropped.
+  - **Meme Mode**: memes, a splash and your own sounds when your Special Zealot or Goop spawns and when you kill it, by what it dropped.
 - **Dungeons**: the live map, a room tracker, room glow and outlines, solvers for every puzzle, key and blood room alerts, and Chest Roll and Chest Profit for reward chests.
 - **Party Finder**: list and join GDrag and NDrag parties with other GolemAddons players on the same server, live. Also `/gapf`.
 
@@ -299,13 +300,15 @@ The **Theme** button at the bottom left of the main menu picks the colours for t
 
 ## Meme Mode
 
-**Visuals → Meme Mode** (off by default). When you kill a **Special Zealot** or a **Goop** in the Rift, it shows what the mob dropped and plays the sound you've set for it.
+**Visuals → Meme Mode** (off by default). When you kill a **Special Zealot** (the End) or a **Goop** (the Rift), it shows what the mob dropped and plays its meme or sound. With **Spawn alerts** on, it also reacts when yours spawns.
 
-- A kill is a mob you hit dying within 6 seconds. Drops come from the server's drop lines *and* what lands in your inventory just after, so unannounced Goop counts too; the same drop seen both ways counts once.
+- **Spawns:** the server's personal title ("A Special Zealot has spawned nearby!"), or with `/debug` on, your spawn roll that hit. Rolls other players post in chat never count.
+- **Kills, whatever you hit it with:** the server's damage events name you as the cause, so a Glacial Scythe bolt, a sword ability or an arrow counts as much as a melee hit. A scythe cast also credits deaths along its bolt's path for 1.5 s, and is withdrawn if the server says the ability was on cooldown. A Special Zealot is known by its name; in the Rift (where every mob is renamed) a Goop is the slime you kill, or the next mob you kill after your Goop spawned.
+- **Drops:** the server's `DROP!` lines, its kill result line (`▍ Special Zealot … → Golden Eye · ✔ Warden Catalyst`, where only ✔ extras hit), and what lands in your inventory just after (Goop isn't announced). The same drop seen several ways counts once. A Golden Eye, Lustrous Orb, Glob and the like also make a kill on their own if the death wasn't seen.
 - Special Zealot: Golden Eye (1-3), Rift Pass, Warden Catalyst, Lustrous Orb, Divine Golden Eye. Goop: Goop (1-2), Gelatinous Glob.
 - **Preview** buttons show each splash without a kill.
 
-**Adding sounds.** Each kill sets off triggers, most specific first: `drop.<item>.<count>`, `drop.<item>`, `kill.<mob>.empty` (nothing dropped), `kill.<mob>`. The first one with a sound plays, as `golemaddons:meme.<trigger>`, e.g. `golemaddons:meme.drop.golden_eye.3` or `golemaddons:meme.kill.goop`. Define them in `assets/golemaddons/sounds.json` (in the mod or a resource pack), with the `.ogg` files under `assets/golemaddons/sounds/`:
+**Adding sounds.** Each kill sets off triggers, most specific first: `drop.<item>.<count>`, `drop.<item>`, `kill.<mob>.empty` (nothing dropped), `kill.<mob>`; a spawn sets off `spawn.<mob>` (`spawn.special_zealot`, `spawn.goop`). The first one with a sound plays, as `golemaddons:meme.<trigger>`, e.g. `golemaddons:meme.drop.golden_eye.3` or `golemaddons:meme.kill.goop`. Define them in `assets/golemaddons/sounds.json` (in the mod or a resource pack), with the `.ogg` files under `assets/golemaddons/sounds/`:
 
 ```json
 {
@@ -314,17 +317,25 @@ The **Theme** button at the bottom left of the main menu picks the colours for t
 }
 ```
 
-Undefined triggers are skipped silently. In code, `MemeHooks.onKill(kill -> ...)` and `MemeHooks.onDrop((drop, count) -> ...)` hear every kill, and `MemeEffects.visual(trigger, visual)` replaces the splash for a trigger.
+Undefined triggers are skipped silently. In code, `MemeHooks.onKill(kill -> ...)`, `MemeHooks.onDrop((drop, count) -> ...)` and `MemeHooks.onSpawn(mob -> ...)` hear every kill and spawn, and `MemeEffects.visual(trigger, visual)` replaces the splash for a trigger.
 
 ### Meme pack
 
 Meme Mode can also play memes from the **meme pack**: a sound with a GIF that fits it, on screen for as long as the sound lasts. The pack lives in its own repository, [GolemAddons-Assets](https://github.com/TornadoTheQT/GolemAddons-Assets), and is downloaded in the background each time the game starts (only new or changed files; about 17 MB the first time) into `config/golemaddons/memes`.
 
 - Four categories: **terrible**, **bad**, **good**, **great**. A meme is a random sound from its category, with one of the GIFs that fit that sound.
-- **Visuals → Meme Mode → Which memes play** sets the category for each kill outcome (Zealot with no drop, 1/2/3 Golden Eyes, Rift Pass, Warden Catalyst, Lustrous Orb, Divine Golden Eye; Goop with no drop, 1/2 Goop, Gelatinous Glob), or Off. **Test** buttons play one of each category.
+- **Visuals → Meme Mode → Which memes play** sets the category for each outcome (your Zealot or Goop spawning, Zealot with no drop, 1/2/3 Golden Eyes, Rift Pass, Warden Catalyst, Lustrous Orb, Divine Golden Eye; Goop with no drop, 1/2 Goop, Gelatinous Glob), or Off. **Test** buttons play one of each category.
 - `/gameme <category>` plays one (from anywhere, e.g. a keybind), `/gameme stop`, `/gameme sync` downloads changes now, `/gameme status`. In code: `MemePlayer.play(category, volume, showGif)`.
 - Safety: the mod only downloads from that repository over HTTPS, only files the manifest names, each within its size limit and checked against its SHA-256; files no longer in the manifest are deleted. GIFs are decoded off the render thread and only the one on screen is kept in video memory.
 - Adding memes needs no mod update: add the files and pairings to the assets repository (see its README) and everyone gets them at their next start.
+
+## Glacial Scythe
+
+**Combat → Glacial Scythe** (on by default). The Glacial/Frozen Scythe's ice bolt leaves a cloud of particles; this hides them and draws one clean line where the bolt flew.
+
+- Your own bolt is drawn from your aim the moment you cast; other players' bolts are traced from the particles that were hidden (only when they lie along a line).
+- The line's colour (or **Use theme colour**), width, how long it shows, fade and through-walls are all settings.
+- Which particles count is a list (default `snowflake, item_snowball`). If the server uses others, press **Find particle ids** (or `/gascythe listen`) and cast within 5 seconds: every particle near you is listed in chat with a **[Hide]** button.
 
 ## Custom scoreboard
 

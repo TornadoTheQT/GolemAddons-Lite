@@ -40,6 +40,7 @@ public final class GolemConfig {
 	public String theme = "DEFAULT";
 	public Dungeons dungeons = new Dungeons();
 	public MemeMode memeMode = new MemeMode();
+	public Scythe scythe = new Scythe();
 
 	/** Where a movable HUD sits (fractions of the screen, so it survives resizes) and how big it is. */
 	public static final class HudPosition {
@@ -319,6 +320,8 @@ public final class GolemConfig {
 		public boolean enabled = false;
 		public boolean zealot = true;
 		public boolean goop = true;
+		/** Also react when your Special Zealot or Goop spawns. */
+		public boolean spawns = true;
 		/** The on-screen splash for each kill. */
 		public boolean visuals = true;
 		public boolean sounds = true;
@@ -331,6 +334,8 @@ public final class GolemConfig {
 
 		public static Map<String, String> defaultTiers() {
 			Map<String, String> t = new LinkedHashMap<>();
+			t.put("spawn.special_zealot", "great");
+			t.put("spawn.goop", "good");
 			t.put("kill.special_zealot.empty", "terrible");
 			t.put("drop.golden_eye.1", "bad");
 			t.put("drop.golden_eye.2", "good");
@@ -362,6 +367,7 @@ public final class GolemConfig {
 			m.tiers = new LinkedHashMap<>(tiers);
 			m.zealot = zealot;
 			m.goop = goop;
+			m.spawns = spawns;
 			m.visuals = visuals;
 			m.sounds = sounds;
 			m.volume = volume;
@@ -372,6 +378,48 @@ public final class GolemConfig {
 			volume = Math.clamp(volume, 0, 100);
 			if (tiers == null) tiers = defaultTiers();
 			tiers.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !e.getValue().matches("[a-z0-9_]{1,48}"));
+		}
+	}
+
+	/** Glacial/Frozen Scythe: its ice bolt's particles hidden and drawn as one clean line instead. */
+	public static final class Scythe {
+		public static final int MAX_IDS = 300;
+		public boolean enabled = true;
+		public boolean hideParticles = true;
+		public boolean line = true;
+		/** Other players' bolts too, traced from the particles that were hidden. */
+		public boolean othersLines = true;
+		public boolean throughWalls = false;
+		public boolean fade = true;
+		public int lineColor = 0xFFA8E4FF;
+		/** 1..8. */
+		public float lineWidth = 2.5f;
+		/** How long a line stays, 100..2000 ms. */
+		public int lineMs = 350;
+		/** The particle ids hidden, comma separated ("snowflake" is minecraft:snowflake). */
+		public String particles = "snowflake, item_snowball";
+
+		public Scythe copy() {
+			Scythe c = new Scythe();
+			c.enabled = enabled;
+			c.hideParticles = hideParticles;
+			c.line = line;
+			c.othersLines = othersLines;
+			c.throughWalls = throughWalls;
+			c.fade = fade;
+			c.lineColor = lineColor;
+			c.lineWidth = lineWidth;
+			c.lineMs = lineMs;
+			c.particles = particles;
+			return c;
+		}
+
+		void sanitize() {
+			lineColor |= 0xFF000000;
+			lineWidth = Math.clamp(lineWidth, 1f, 8f);
+			lineMs = Math.clamp(lineMs, 100, 2000);
+			if (particles == null) particles = "";
+			if (particles.length() > MAX_IDS) particles = particles.substring(0, MAX_IDS);
 		}
 	}
 
@@ -1045,6 +1093,7 @@ public final class GolemConfig {
 		c.theme = theme;
 		c.dungeons = dungeons.copy();
 		c.memeMode = memeMode.copy();
+		c.scythe = scythe.copy();
 		return c;
 	}
 
@@ -1072,6 +1121,8 @@ public final class GolemConfig {
 		if (dungeons == null) dungeons = new Dungeons();
 		dungeons.sanitize();
 		if (memeMode == null) memeMode = new MemeMode();
+		if (scythe == null) scythe = new Scythe();
+		scythe.sanitize();
 		memeMode.sanitize();
 		petSeller.sanitize();
 		chatCleaner.sanitize();

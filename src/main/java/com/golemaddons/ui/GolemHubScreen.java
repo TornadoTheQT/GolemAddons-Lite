@@ -187,7 +187,9 @@ public final class GolemHubScreen extends Screen {
 				new SectionScreen.Tile("golemaddons.hub.boneswap", new ItemStack(Items.BONE), UiText.GOLD,
 						HubStatus::boneSwap, BoneSwapScreen::new),
 				new SectionScreen.Tile("golemaddons.hub.chatcleaner", new ItemStack(Items.WRITABLE_BOOK), UiText.ACCENT_2,
-						HubStatus::chatCleaner, ChatCleanerScreen::new)));
+						HubStatus::chatCleaner, ChatCleanerScreen::new),
+				new SectionScreen.Tile("golemaddons.hub.scythe", new ItemStack(Items.DIAMOND_HOE), UiText.ACCENT_2,
+						HubStatus::scythe, ScytheScreen::new)));
 	}
 
 	private Screen dungeons() {

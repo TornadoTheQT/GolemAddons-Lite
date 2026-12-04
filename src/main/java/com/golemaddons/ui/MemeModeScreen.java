@@ -49,7 +49,8 @@ final class MemeModeScreen extends EditorScreen {
 
 		panels.add(new Panel(px, y, panelW, mainH, Component.translatable("golemaddons.meme.panel")));
 		int rowY = y + PANEL_LABEL + 2;
-		toggle(ix, rowY, inner, "golemaddons.meme.enabled", m.enabled, v -> m.enabled = v);
+		toggle(ix, rowY, half, "golemaddons.meme.enabled", m.enabled, v -> m.enabled = v);
+		toggle(rx, rowY, half, "golemaddons.meme.spawns", m.spawns, v -> m.spawns = v);
 		rowY += ROW + 4;
 		toggle(ix, rowY, half, "golemaddons.meme.zealot", m.zealot, v -> m.zealot = v);
 		toggle(rx, rowY, half, "golemaddons.meme.goop", m.goop, v -> m.goop = v);
@@ -115,7 +116,7 @@ final class MemeModeScreen extends EditorScreen {
 	/** The pack's usual categories, worst to best. */
 	private static final List<String> CATEGORIES = List.of("terrible", "bad", "good", "great");
 	/** Every kill outcome a category can be set for, in the order shown. */
-	private static final List<String> OUTCOMES = List.of("kill.special_zealot.empty", "drop.golden_eye.1", "drop.golden_eye.2",
+	private static final List<String> OUTCOMES = List.of("spawn.special_zealot", "spawn.goop", "kill.special_zealot.empty", "drop.golden_eye.1", "drop.golden_eye.2",
 			"drop.golden_eye.3", "drop.rift_pass", "drop.warden_catalyst", "drop.lustrous_orb", "drop.divine_golden_eye",
 			"kill.goop.empty", "drop.goop.1", "drop.goop.2", "drop.gelatinous_glob");
 

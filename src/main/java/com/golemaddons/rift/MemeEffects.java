@@ -29,6 +29,8 @@ public final class MemeEffects {
 	private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 
 	private static RiftKill showing;
+	/** The splash shows a spawn ("has spawned!") rather than a kill's drops. */
+	private static boolean showingSpawn;
 	private static MemeVisual showingVisual;
 	private static long shownAt;
 
@@ -47,7 +49,15 @@ public final class MemeEffects {
 
 	/** Shows and plays a kill's effects (no hooks: those fire from {@link MemeMode}); also the settings page's preview. */
 	public static void play(RiftKill kill, GolemConfig.MemeMode settings) {
-		List<MemeTrigger> triggers = MemeTrigger.of(kill);
+		start(MemeTrigger.of(kill), kill, false, settings);
+	}
+
+	/** Shows and plays a spawn's effects: its trigger's sound or pack category, and the "has spawned!" splash. */
+	public static void playSpawn(RiftMob mob, GolemConfig.MemeMode settings) {
+		start(List.of(MemeTrigger.spawn(mob)), new RiftKill(mob, java.util.Map.of(), Util.getMillis()), true, settings);
+	}
+
+	private static void start(List<MemeTrigger> triggers, RiftKill kill, boolean spawn, GolemConfig.MemeMode settings) {
 		// The meme pack first: its sound and a GIF for the outcome's category; a sound set by trigger otherwise.
 		String category = settings.pack ? settings.categoryFor(triggers.stream().map(MemeTrigger::id).toList()) : null;
 		float volume = settings.sounds ? settings.volume / 100f : 0f;
@@ -55,6 +65,7 @@ public final class MemeEffects {
 		if (!packPlayed && volume > 0) sound(triggers, volume);
 		if (settings.visuals) {
 			showing = kill;
+			showingSpawn = spawn;
 			shownAt = Util.getMillis();
 			showingVisual = null;
 			for (MemeTrigger t : triggers) {
@@ -85,14 +96,10 @@ public final class MemeEffects {
 	/** Drawn from the HUD layer every frame: the splash, then a meme pack GIF under it. */
 	static void draw(GuiGraphicsExtractor g) {
 		drawSplash(g);
-		if (com.golemaddons.memes.MemePlayer.showing()) com.golemaddons.memes.MemePlayer.draw(g, gifTop(g.guiHeight()));
-	}
-
-	/** Where a GIF goes: under the splash while it shows, else a little above the middle of the screen. */
-	private static int gifTop(int h) {
-		RiftKill kill = showing;
-		if (kill == null || showingVisual != null) return Math.round(h * 0.26f) - 10;
-		return SplashLayout.of(h, big(kill), kill.drops().size()).bottom() + 6;
+		if (com.golemaddons.memes.MemePlayer.showing()) {
+			int h = g.guiHeight();
+			com.golemaddons.memes.MemePlayer.draw(g, SafeZones.gifTop(h), SafeZones.gifBottom(h) - SafeZones.gifTop(h));
+		}
 	}
 
 	/** A kill worth the big splash: it dropped something better than Goop. */
@@ -105,18 +112,31 @@ public final class MemeEffects {
 	 * Where the splash's parts go, from its final title size (so nothing shifts while the title pops in): the band, the
 	 * title in it with room above, the drop rows under the title, and the accent line along the band's bottom edge.
 	 */
-	record SplashLayout(int top, float titleCenter, float titleScale, int rowsTop, int bottom) {
+	record SplashLayout(int top, float titleCenter, float titleScale, int rowsTop, int bottom, int rows) {
 		static final int PAD = 6;
 		static final int ROW = 10;
 
+		/**
+		 * Ends just above the band where the server's own titles are drawn. On a screen too short for everything, the
+		 * title shrinks first, then only as many drop rows as fit are shown (rarest first).
+		 */
 		static SplashLayout of(int screenHeight, boolean big, int dropRows) {
+			int room = SafeZones.splashBottom(screenHeight) - 2;
 			float titleScale = big ? 2.6f : 2f;
-			int top = Math.round(screenHeight * 0.26f) - 18;
+			int wanted = Math.max(1, dropRows);
+			if (height(titleScale, wanted) > room) titleScale = 2f;
+			int rows = wanted;
+			while (rows > 1 && height(titleScale, rows) > room) rows--;
+			int top = Math.max(2, SafeZones.splashBottom(screenHeight) - height(titleScale, rows));
 			float titleTop = top + PAD;
 			float titleCenter = titleTop + 4.5f * titleScale;
 			int rowsTop = Math.round(titleTop + 9 * titleScale) + 5;
-			int bottom = rowsTop + Math.max(1, dropRows) * ROW + PAD - 2;
-			return new SplashLayout(top, titleCenter, titleScale, rowsTop, bottom);
+			int bottom = rowsTop + rows * ROW + PAD - 2;
+			return new SplashLayout(top, titleCenter, titleScale, rowsTop, bottom, rows);
+		}
+
+		private static int height(float titleScale, int rows) {
+			return PAD + Math.round(9 * titleScale) + 5 + rows * ROW + PAD - 2;
 		}
 	}
 
@@ -130,7 +150,7 @@ public final class MemeEffects {
 			try {
 				more = showingVisual.draw(g, kill, s, w, h);
 			} catch (RuntimeException e) {
-				GolemAddonsClient.LOGGER.error("Meme Mode visual failed", e);
+				com.golemaddons.util.Diag.failed("Meme Mode visual", e);
 				more = false;
 			}
 			if (!more) showing = null;
@@ -147,15 +167,16 @@ public final class MemeEffects {
 		Font font = Minecraft.getInstance().font;
 		Palette p = Themes.current();
 		List<RiftDrop> drops = MemeTrigger.byRarity(kill);
-		boolean big = !drops.isEmpty() && drops.getFirst() != RiftDrop.GOOP;
+		boolean spawn = showingSpawn;
+		boolean big = spawn || !drops.isEmpty() && drops.getFirst() != RiftDrop.GOOP;
 		float fadeOut = Math.clamp((SPLASH_MS / 1000f - s) / 0.4f, 0f, 1f);
 		float in = Math.clamp(s / 0.35f, 0f, 1f);
 		// Ease out with a little overshoot, so the title pops.
 		float pop = 1f + 2.4f * (float) Math.pow(in - 1, 3) + 1.4f * (float) Math.pow(in - 1, 2);
 		float alpha = Math.min(in * 2f, 1f) * fadeOut;
 		int cx = w / 2;
-		int cy = Math.round(h * 0.26f);
-		int accent = drops.isEmpty() ? p.accent() : 0xFF000000 | drops.getFirst().color;
+		int cy = Math.round(SplashLayout.of(h, big, drops.size()).titleCenter());
+		int accent = spawn ? p.accent2() : drops.isEmpty() ? p.accent() : 0xFF000000 | drops.getFirst().color;
 
 		// Confetti: fixed seeds, so it costs no allocation and looks the same each frame.
 		if (big || drops.size() > 1) {
@@ -193,12 +214,18 @@ public final class MemeEffects {
 		g.pose().popMatrix();
 
 		int ly = layout.rowsTop();
+		if (spawn) {
+			float rowIn = Math.clamp((s - 0.2f) / 0.25f, 0f, 1f);
+			g.centeredText(font, Component.translatable("golemaddons.meme.spawned"), cx, ly + Math.round((1f - rowIn) * 4f),
+					Palette.alpha(p.text(), alpha * rowIn));
+			return;
+		}
 		if (drops.isEmpty()) {
 			Component none = Component.translatable("golemaddons.meme.nothing");
 			g.centeredText(font, none, cx, ly, Palette.alpha(p.muted(), alpha));
 			return;
 		}
-		for (int i = 0; i < drops.size(); i++) {
+		for (int i = 0; i < Math.min(drops.size(), layout.rows()); i++) {
 			RiftDrop d = drops.get(i);
 			float rowIn = Math.clamp((s - 0.25f - i * 0.12f) / 0.25f, 0f, 1f);
 			if (rowIn <= 0f) continue;

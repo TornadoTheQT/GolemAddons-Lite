@@ -474,6 +474,37 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 		context.waitTicks(4);
 		context.takeScreenshot("golemaddons-meme-splash");
 
+		// A spawn: the server's personal title and subtitle are one spawn, heard once.
+		java.util.List<com.golemaddons.rift.RiftMob> spawns = new java.util.concurrent.CopyOnWriteArrayList<>();
+		context.runOnClient(mc -> com.golemaddons.rift.MemeHooks.onSpawn(spawns::add));
+		server.runCommand("title @a subtitle \"A Special Zealot has spawned nearby!\"");
+		server.runCommand("title @a title \"Special Zealot\"");
+		context.waitTicks(10);
+		if (spawns.size() != 1 || spawns.getFirst() != com.golemaddons.rift.RiftMob.SPECIAL_ZEALOT) throw new AssertionError("spawn hook heard " + spawns);
+		context.takeScreenshot("golemaddons-meme-spawn");
+		server.runCommand("title @a clear");
+
+		// A kill made at range: the server's damage event names you as the cause (as for a scythe bolt), no melee hit.
+		kills.clear();
+		server.runCommand("summon minecraft:enderman ~3 ~ ~ {CustomName:'\"Special Zealot\"',NoAI:1b}");
+		context.waitTicks(5);
+		server.runCommand("damage @e[type=minecraft:enderman,limit=1,sort=nearest] 1000 minecraft:player_attack by @p");
+		server.runCommand("tellraw @a \"▍ Special Zealot 90.49 → Golden Eye · ✔ Warden Catalyst · Rift Pass 80.37\"");
+		server.runCommand("tellraw @a \"EPIC DROP! Golden Eye\"");
+		server.runCommand("tellraw @a \"EPIC DROP! Warden Catalyst\"");
+		context.waitTicks(50);
+		if (kills.size() != 1 || kills.getFirst().mob() != com.golemaddons.rift.RiftMob.SPECIAL_ZEALOT
+				|| kills.getFirst().count(com.golemaddons.rift.RiftDrop.GOLDEN_EYE) != 1
+				|| kills.getFirst().count(com.golemaddons.rift.RiftDrop.WARDEN_CATALYST) != 1
+				|| kills.getFirst().count(com.golemaddons.rift.RiftDrop.RIFT_PASS) != 0) {
+			throw new AssertionError("ranged Special Zealot kill heard as " + kills);
+		}
+
+		// Glacial Scythe: its ice particles are hidden, anything else isn't.
+		boolean snow = context.computeOnClient(mc -> com.golemaddons.combat.ScytheBeam.hides(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, 0, 64, 0));
+		boolean flame = context.computeOnClient(mc -> com.golemaddons.combat.ScytheBeam.hides(net.minecraft.core.particles.ParticleTypes.FLAME, 0, 64, 0));
+		if (!snow || flame) throw new AssertionError("scythe particles: snowflake hidden " + snow + ", flame hidden " + flame);
+
 		// The meme pack: downloaded in the background at startup; a meme plays its sound and shows its GIF.
 		for (int i = 0; i < 90 && !context.computeOnClient(mc -> com.golemaddons.memes.MemePlayer.has("terrible")); i++) context.waitTicks(20);
 		if (!context.computeOnClient(mc -> com.golemaddons.memes.MemePlayer.has("terrible"))) {

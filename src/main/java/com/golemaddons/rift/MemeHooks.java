@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 public final class MemeHooks {
 	private static final List<Consumer<RiftKill>> KILLS = new ArrayList<>();
 	private static final List<BiConsumer<RiftDrop, Integer>> DROPS = new ArrayList<>();
+	private static final List<Consumer<RiftMob>> SPAWNS = new ArrayList<>();
 
 	private MemeHooks() {
 	}
@@ -30,6 +31,21 @@ public final class MemeHooks {
 
 	public static void onDrop(BiConsumer<RiftDrop, Integer> listener) {
 		DROPS.add(listener);
+	}
+
+	/** Your Special Zealot or Goop spawned (the server's personal title, or your roll that hit). Once per spawn. */
+	public static void onSpawn(Consumer<RiftMob> listener) {
+		SPAWNS.add(listener);
+	}
+
+	static void spawned(RiftMob mob) {
+		for (Consumer<RiftMob> l : SPAWNS) {
+			try {
+				l.accept(mob);
+			} catch (RuntimeException e) {
+				com.golemaddons.util.Diag.failed("Meme Mode spawn hook", e);
+			}
+		}
 	}
 
 	static void fire(RiftKill kill) {

@@ -19,8 +19,12 @@ public final class RiftKillTracker {
 	private static final class Pending {
 		final RiftMob mob;
 		final long at;
+		/** A death was seen for it (not only drops). */
+		boolean died;
 		final Map<RiftDrop, Integer> chat = new EnumMap<>(RiftDrop.class);
 		final Map<RiftDrop, Integer> inventory = new EnumMap<>(RiftDrop.class);
+		/** From the kill's result line: the same drops the DROP! lines and the pickup report, so never added to them. */
+		final Map<RiftDrop, Integer> results = new EnumMap<>(RiftDrop.class);
 
 		Pending(RiftMob mob, long at) {
 			this.mob = mob;
@@ -35,10 +39,29 @@ public final class RiftKillTracker {
 		this.out = out;
 	}
 
-	/** A mob you hit died. */
+	/** A mob you hit died. Joins drops already read for the same mob whose death hadn't been seen yet. */
 	public void killed(RiftMob mob, long now) {
 		flush(now);
-		open.add(new Pending(mob, now));
+		for (Pending p : open) {
+			if (p.mob == mob && !p.died) {
+				p.died = true;
+				return;
+			}
+		}
+		Pending p = new Pending(mob, now);
+		p.died = true;
+		open.add(p);
+	}
+
+	/** A drop announced for a kill whose result line names the mob (never starts a second kill of it). */
+	public void result(RiftMob mob, RiftDrop drop, int count, long now) {
+		flush(now);
+		Pending p = find(mob);
+		if (p == null) {
+			p = new Pending(mob, now);
+			open.add(p);
+		}
+		p.results.merge(drop, count, Math::max);
 	}
 
 	/** A drop line in chat. */
@@ -67,6 +90,7 @@ public final class RiftKillTracker {
 			Map<RiftDrop, Integer> drops = new EnumMap<>(RiftDrop.class);
 			p.chat.forEach((d, n) -> drops.merge(d, n, Math::max));
 			p.inventory.forEach((d, n) -> drops.merge(d, n, Math::max));
+			p.results.forEach((d, n) -> drops.merge(d, n, Math::max));
 			out.accept(new RiftKill(p.mob, drops, p.at));
 		}
 	}

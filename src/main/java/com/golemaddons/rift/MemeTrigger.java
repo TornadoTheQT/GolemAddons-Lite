@@ -20,6 +20,11 @@ public record MemeTrigger(String id) {
 		return new MemeTrigger("kill." + mob.id());
 	}
 
+	/** Your Special Zealot or Goop spawned: "spawn.special_zealot", "spawn.goop". */
+	public static MemeTrigger spawn(RiftMob mob) {
+		return new MemeTrigger("spawn." + mob.id());
+	}
+
 	public static MemeTrigger empty(RiftMob mob) {
 		return new MemeTrigger("kill." + mob.id() + ".empty");
 	}
@@ -60,6 +65,7 @@ public record MemeTrigger(String id) {
 	public static List<MemeTrigger> all() {
 		List<MemeTrigger> out = new ArrayList<>();
 		for (RiftMob m : RiftMob.values()) {
+			out.add(spawn(m));
 			out.add(kill(m));
 			out.add(empty(m));
 		}

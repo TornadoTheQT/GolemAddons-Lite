@@ -142,7 +142,7 @@ public final class MemePlayer {
 	 * Draws the GIF centred under {@code top} (GUI pixels), at most a third of the screen tall. Called from the HUD every
 	 * frame; nothing to do when no meme is showing.
 	 */
-	public static void draw(GuiGraphicsExtractor g, int top) {
+	public static void draw(GuiGraphicsExtractor g, int top, int room) {
 		MemeManifest.Pick pick = shown;
 		if (pick == null) return;
 		long age = Util.getMillis() - shownAt;
@@ -155,7 +155,9 @@ public final class MemePlayer {
 		if (s == null || !s.id.getPath().equals(key(pick))) return; // still decoding
 		float alpha = Math.min(Math.clamp(age / (float) FADE_IN_MS, 0f, 1f), Math.clamp((showMs - age) / (float) FADE_OUT_MS, 0f, 1f));
 		float pop = 0.85f + 0.15f * Math.clamp(age / (float) FADE_IN_MS, 0f, 1f);
-		int maxH = Math.max(48, Math.min(g.guiHeight() / 3, 160));
+		// As tall as the room it's given (clear of the server's titles and the hotbar), at most a third of the screen.
+		int maxH = Math.min(room, Math.min(g.guiHeight() / 3, 160));
+		if (maxH < 16) return;
 		float scale = Math.min(maxH / (float) s.frameH, (g.guiWidth() * 0.5f) / s.frameW) * pop;
 		int frame = s.frameOf[s.timing.frameAt(age)];
 		int u = (frame % s.cols) * s.frameW, v = (frame / s.cols) * s.frameH;

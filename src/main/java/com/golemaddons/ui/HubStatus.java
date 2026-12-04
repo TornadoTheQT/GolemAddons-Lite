@@ -228,6 +228,12 @@ final class HubStatus {
 		return on > 0 ? countOn(on, all.size()) : off();
 	}
 
+	static HubCard.Status scythe() {
+		GolemConfig.Scythe s = config().scythe;
+		if (!s.enabled) return off();
+		return new HubCard.Status(Component.translatable(s.line ? "golemaddons.hub.scythe.line" : "golemaddons.hub.scythe.hidden"), UiText.GREEN);
+	}
+
 	static HubCard.Status memeMode() {
 		GolemConfig.MemeMode m = config().memeMode;
 		if (!m.enabled) return off();
