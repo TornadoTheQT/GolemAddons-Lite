@@ -20,6 +20,23 @@ class MemeModeLogicTest {
 	}
 
 	@Test
+	void goldenEyesAsTheServerSendsThem() {
+		// A Golden Eye's line carries no Magic Find; each eye can come as its own line.
+		assertEquals(new DropLine.Drop(RiftDrop.GOLDEN_EYE, 1), DropLine.parse("EPIC DROP! Golden Eye"));
+		assertEquals(new DropLine.Drop(RiftDrop.GOLDEN_EYE, 1), DropLine.parse("§5§lEPIC DROP! §6Golden Eye".replaceAll("§.", "")));
+		assertEquals(new DropLine.Drop(RiftDrop.GOLDEN_EYE, 3), DropLine.parse("EPIC DROP! 3x Golden Eye"));
+		assertEquals(new DropLine.Drop(RiftDrop.WARDEN_CATALYST, 1), DropLine.parse("EPIC DROP! Warden Catalyst"));
+		assertEquals(new DropLine.Drop(RiftDrop.RIFT_PASS, 1), DropLine.parse("LEGENDARY DROP! Rift Pass"));
+		List<RiftKill> kills = new ArrayList<>();
+		RiftKillTracker t = new RiftKillTracker(kills::add);
+		t.killed(RiftMob.SPECIAL_ZEALOT, 0);
+		t.chat(RiftDrop.GOLDEN_EYE, 1, 100);
+		t.chat(RiftDrop.GOLDEN_EYE, 1, 120);
+		t.flush(10_000);
+		assertEquals(2, kills.getFirst().count(RiftDrop.GOLDEN_EYE), "two lines, two eyes");
+	}
+
+	@Test
 	void ignoresChatOtherItemsAndNonsense() {
 		assertNull(DropLine.parse("Steve: RARE DROP! 3x Golden Eye"), "a player typed it");
 		assertNull(DropLine.parse("RARE DROP! Summoning Eye"), "not a Rift drop");

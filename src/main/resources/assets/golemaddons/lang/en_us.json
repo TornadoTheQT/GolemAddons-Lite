@@ -905,8 +905,8 @@
 	"golemaddons.meme.zealot.tooltip": "Special Zealots: Golden Eye (1-3), Rift Pass, Warden Catalyst, Lustrous Orb, Divine Golden Eye, and extra drops. Kills count whatever you hit it with, scythe bolts included.",
 	"golemaddons.meme.goop": "Goop",
 	"golemaddons.meme.goop.tooltip": "Goops in the Rift: Goop (1-2) or a Gelatinous Glob.",
-	"golemaddons.meme.visuals": "Splash",
-	"golemaddons.meme.visuals.tooltip": "Show the mob and what it dropped on screen for a moment.",
+	"golemaddons.meme.visuals": "Meme GIFs",
+	"golemaddons.meme.visuals.tooltip": "Show the meme pack's GIF with its sound.",
 	"golemaddons.meme.sounds": "Sounds",
 	"golemaddons.meme.sounds.tooltip": "Play the sound set for the kill's drops, if one is set.",
 	"golemaddons.meme.volume": "Volume",
@@ -995,5 +995,7 @@
 	"golemaddons.scythe.listed": "  · hidden",
 	"golemaddons.scythe.add": "[Hide]",
 	"golemaddons.scythe.add.tooltip": "Hide %s from now on",
-	"golemaddons.scythe.added": "%s is hidden now."
+	"golemaddons.scythe.added": "%s is hidden now.",
+	"golemaddons.meme.splash": "Splash",
+	"golemaddons.meme.splash.tooltip": "The custom banner: the mob's name over what it dropped, or \"has spawned!\". Off leaves only the meme GIF and sound."
 }

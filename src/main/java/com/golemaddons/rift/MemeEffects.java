@@ -63,7 +63,7 @@ public final class MemeEffects {
 		float volume = settings.sounds ? settings.volume / 100f : 0f;
 		boolean packPlayed = category != null && com.golemaddons.memes.MemePlayer.play(category, volume, settings.visuals);
 		if (!packPlayed && volume > 0) sound(triggers, volume);
-		if (settings.visuals) {
+		if (settings.splash) {
 			showing = kill;
 			showingSpawn = spawn;
 			shownAt = Util.getMillis();

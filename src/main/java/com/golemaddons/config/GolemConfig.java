@@ -324,6 +324,8 @@ public final class GolemConfig {
 		public boolean spawns = true;
 		/** The on-screen splash for each kill. */
 		public boolean visuals = true;
+		/** The custom splash banner (the mob's name over what it dropped, or "has spawned!"). */
+		public boolean splash = true;
 		public boolean sounds = true;
 		/** 0..100. */
 		public int volume = 100;
@@ -369,6 +371,7 @@ public final class GolemConfig {
 			m.goop = goop;
 			m.spawns = spawns;
 			m.visuals = visuals;
+			m.splash = splash;
 			m.sounds = sounds;
 			m.volume = volume;
 			return m;

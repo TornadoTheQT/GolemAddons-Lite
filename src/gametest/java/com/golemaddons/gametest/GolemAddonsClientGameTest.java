@@ -466,7 +466,9 @@ public class GolemAddonsClientGameTest implements FabricClientGameTest {
 			GolemAddonsClient.config().save(next);
 		});
 		context.waitTicks(25);
-		server.runCommand("tellraw @a \"RARE DROP! 2x Golden Eye (+50% Magic Find)\"");
+		// As the server sends Golden Eyes: no Magic Find on the line, one line per eye.
+		server.runCommand("tellraw @a \"EPIC DROP! Golden Eye\"");
+		server.runCommand("tellraw @a \"EPIC DROP! Golden Eye\"");
 		context.waitTicks(40);
 		if (kills.size() != 1 || kills.getFirst().count(com.golemaddons.rift.RiftDrop.GOLDEN_EYE) != 2) {
 			throw new AssertionError("Meme Mode hook heard " + kills);

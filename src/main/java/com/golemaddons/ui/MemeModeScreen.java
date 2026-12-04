@@ -40,7 +40,7 @@ final class MemeModeScreen extends EditorScreen {
 		int px = (width - panelW) / 2;
 		int ix = px + PANEL_PAD + 2;
 		int rx = ix + inner - half;
-		int mainH = PANEL_LABEL + 2 + 3 * (ROW + 4) + GolemSlider.HEIGHT + 3 + PANEL_PAD;
+		int mainH = PANEL_LABEL + 2 + 4 * (ROW + 4) + GolemSlider.HEIGHT + 3 + PANEL_PAD;
 		int previewH = PANEL_LABEL + 2 + ROW + 4 + ROW + PANEL_PAD;
 		int packH = PANEL_LABEL + 2 + (ROW + 4) + 12 + 2 * (ROW + 4) + PANEL_PAD;
 		int tierRows = (OUTCOMES.size() + 1) / 2;
@@ -55,8 +55,10 @@ final class MemeModeScreen extends EditorScreen {
 		toggle(ix, rowY, half, "golemaddons.meme.zealot", m.zealot, v -> m.zealot = v);
 		toggle(rx, rowY, half, "golemaddons.meme.goop", m.goop, v -> m.goop = v);
 		rowY += ROW + 4;
-		toggle(ix, rowY, half, "golemaddons.meme.visuals", m.visuals, v -> m.visuals = v);
-		toggle(rx, rowY, half, "golemaddons.meme.sounds", m.sounds, v -> m.sounds = v);
+		toggle(ix, rowY, half, "golemaddons.meme.splash", m.splash, v -> m.splash = v);
+		toggle(rx, rowY, half, "golemaddons.meme.visuals", m.visuals, v -> m.visuals = v);
+		rowY += ROW + 4;
+		toggle(ix, rowY, inner, "golemaddons.meme.sounds", m.sounds, v -> m.sounds = v);
 		rowY += ROW + 4;
 		GolemSlider volume = addRenderableWidget(new GolemSlider(ix, rowY, inner, Component.translatable("golemaddons.meme.volume"), 0, 100, 5, 100,
 				() -> m.volume, v -> m.volume = (int) v, v -> String.format(Locale.ROOT, "%.0f%%", v), UiText.ACCENT_2));
@@ -140,6 +142,7 @@ final class MemeModeScreen extends EditorScreen {
 		addRenderableWidget(GolemButton.builder(Component.translatable(key), b -> {
 			GolemConfig.MemeMode shown = working.memeMode.copy();
 			shown.visuals = true;
+			shown.splash = true;
 			MemeEffects.play(new RiftKill(mob, new EnumMap<>(drops), Util.getMillis()), shown);
 		}).tooltip(Tooltip.create(Component.translatable("golemaddons.meme.preview.tooltip"))).bounds(x, y, w, ROW).build());
 	}

@@ -4,8 +4,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads a drop out of a server chat line: "RARE DROP! 2x Golden Eye (+50% Magic Find)", "PRAY TO RNGESUS DROP!
- * (Divine Golden Eye)", "BONUS! You received 3x Golden Eye!", "Golden Eye x2". Pure, so it's tested on its own.
+ * Reads a drop out of a server chat line: "EPIC DROP! Golden Eye" (a Golden Eye's line has no Magic Find; each eye
+ * may be its own line), "LEGENDARY DROP! Rift Pass", "RARE DROP! 2x Goop (+50% Magic Find)", "PRAY TO RNGESUS DROP!
+ * (Divine Golden Eye)", "BONUS! You received 3x Golden Eye!", "Golden Eye x2". Notes in brackets at the end, when a
+ * line has them, are ignored. Pure, so it's tested on its own.
  */
 public final class DropLine {
 	/** One drop read from a line: the item and how many. */
